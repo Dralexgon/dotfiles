@@ -16,7 +16,7 @@ in
     zen-sidebar # Sync the Zen sidebar with dotfiles (config/zen/sidebar.json)
     # tor-browser
     # brave
-    # chromium
+    chromium # For the Claude in Chrome extension
   ];
 }
 
