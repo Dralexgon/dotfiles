@@ -130,3 +130,110 @@ if a and a.name == "special:nixcfg" then hl.dispatch(hl.dsp.workspace.toggle_spe
     );
     true
 }
+
+// Jobs started from outside (`nixcfg --run`), e.g. by a coding agent, so its
+// builds show up in the nixcfg window instead of running unseen.
+
+fn tmux() -> Command {
+    let mut cmd = Command::new("tmux");
+    cmd.args(["-L", TMUX_SOCKET]);
+    cmd
+}
+
+/// Start the session in the background when it isn't running.
+fn ensure_session(exe: &str) -> bool {
+    if tmux().args(["has-session", "-t", "nixcfg"]).stderr(Stdio::null()).status().is_ok_and(|s| s.success()) {
+        return true;
+    }
+    let mut cmd = tmux();
+    cmd.args(["-f", "/dev/null"]);
+    for option in TMUX_OPTIONS {
+        cmd.args(*option).arg(";");
+    }
+    cmd.args(["new-session", "-d", "-s", "nixcfg", "-e", "NIXCFG_SESSION=1", exe]);
+    cmd.env_remove("TMUX").status().is_ok_and(|s| s.success())
+}
+
+/// `nixcfg --run LABEL -- CMD...`: run CMD in a new window of nixcfg's tmux
+/// session (shown on top of the TUI, which comes back when it ends), show the
+/// nixcfg window, and mirror the output here. Returns CMD's exit code.
+pub fn run_job(label: &str, cmd: &[String]) -> i32 {
+    if crate::cfg::which("tmux").is_none() {
+        eprintln!("nixcfg --run: tmux is missing");
+        return 127;
+    }
+    let exe = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|_| "nixcfg".into());
+    if !ensure_session(&exe) {
+        eprintln!("nixcfg --run: could not start the tmux session");
+        return 1;
+    }
+    let dir = std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, std::path::PathBuf::from).join("nixcfg-jobs");
+    let _ = std::fs::create_dir_all(&dir);
+    let id = format!("{label}-{}", std::process::id());
+    let log = dir.join(format!("{id}.log"));
+    let status = dir.join(format!("{id}.status"));
+    let _ = std::fs::write(&log, "");
+    let _ = std::fs::remove_file(&status);
+    let started = tmux()
+        .args(["new-window", "-t", "nixcfg:", "-n", label, "-e", "NIXCFG_SESSION=1", "-c"])
+        .arg(&*crate::cfg::DOTFILES)
+        .args([exe.as_str(), "--job", label])
+        .arg(&log)
+        .arg(&status)
+        .arg("--")
+        .args(cmd)
+        .status()
+        .is_ok_and(|s| s.success());
+    if !started {
+        eprintln!("nixcfg --run: could not open the job window");
+        return 1;
+    }
+    if in_hyprland() {
+        show();
+    }
+    // Follow the log until the job writes its exit code.
+    use std::io::{Read, Seek, SeekFrom, Write};
+    let mut out = std::io::stdout();
+    let mut pos = 0u64;
+    let mut buf = Vec::new();
+    loop {
+        let done = std::fs::read_to_string(&status).ok();
+        if let Ok(mut f) = std::fs::File::open(&log) {
+            buf.clear();
+            if f.seek(SeekFrom::Start(pos)).is_ok() && f.read_to_end(&mut buf).is_ok() {
+                pos += buf.len() as u64;
+                let _ = out.write_all(&buf);
+                let _ = out.flush();
+            }
+        }
+        if let Some(code) = done {
+            return code.trim().parse().unwrap_or(1);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+}
+
+/// `nixcfg --job LABEL LOG STATUS -- CMD...`, inside the job window: run CMD,
+/// with its output copied to LOG, write its exit code to STATUS, then wait for
+/// Enter like nixcfg's own commands.
+pub fn job(label: &str, log: &str, status: &str, cmd: &[String]) {
+    use std::io::Write;
+    let mut out = std::io::stdout();
+    let shown: Vec<String> = cmd.iter().map(|a| crate::app::shell_quote(a)).collect();
+    let _ = writeln!(out, "\n$ {}  (started outside nixcfg)\n", shown.join(" "));
+    let _ = out.flush();
+    let _ = std::fs::write(log, format!("$ {}\n", shown.join(" ")));
+    // tee keeps the terminal output; sudo still asks on the tty.
+    let result = Command::new("bash")
+        .args(["-c", r#"set -o pipefail; "$@" 2>&1 | tee -a "$NIXCFG_JOB_LOG""#, "bash"])
+        .args(cmd)
+        .env("NIXCFG_JOB_LOG", log)
+        .status();
+    let code = result.as_ref().ok().and_then(|s| s.code()).unwrap_or(1);
+    let text = if code == 0 { "done".to_string() } else { format!("failed (exit code {code})") };
+    let _ = std::fs::write(status, code.to_string());
+    crate::cfg::notify_desktop(&format!("nixcfg: {label} {text}"), &shown.join(" "), code != 0);
+    let _ = write!(out, "\n{text}. Press Enter to go back to nixcfg...");
+    let _ = out.flush();
+    let _ = std::io::stdin().read_line(&mut String::new());
+}

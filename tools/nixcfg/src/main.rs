@@ -33,10 +33,25 @@ fn main() {
         let _ = writeln!(std::io::stdout(), "{}", serde_json::to_string_pretty(&dump::dump()).unwrap());
         return;
     }
+    // nixcfg --run LABEL -- CMD... / nixcfg --job LABEL LOG STATUS -- CMD... (see window.rs)
+    if let (Some(mode), Some(sep)) = (args.first(), args.iter().position(|a| a == "--")) {
+        let (head, cmd) = (&args[1..sep], &args[sep + 1..]);
+        match (mode.as_str(), head) {
+            ("--run", [label]) if !cmd.is_empty() => std::process::exit(window::run_job(label, cmd)),
+            ("--job", [label, log, status]) if !cmd.is_empty() => return window::job(label, log, status, cmd),
+            ("--run" | "--job", _) => {
+                eprintln!("usage: nixcfg --run LABEL -- COMMAND [ARGS...]");
+                std::process::exit(2);
+            }
+            _ => {}
+        }
+    }
     if args.iter().any(|a| a == "-h" || a == "--help") {
         println!("nixcfg [--foreground]: toggle the modules and packages of the NixOS hosts in ~/dotfiles");
         println!("  --foreground  run in this terminal, without the background tmux session");
         println!("  --dump        print what nixcfg reads and every edit it can make, as JSON");
+        println!("  --run LABEL -- CMD...  run CMD in nixcfg's window (its tmux session), mirror its output");
+        println!("                here and exit with its code: lets scripts and agents show their builds");
         return;
     }
     if cfg::list_hosts().is_empty() {
