@@ -15,12 +15,25 @@ The Rices app can edit them (the ⚙ button on a card) and create new ones.
 | `trail` | pointer trail colour, `#RRGGBB` | the scheme's colour |
 | `transition` | command played when switching to it (e.g. `bat-swarm`) | none |
 | `cursor` | `{theme, size}` | keep the current cursor |
-| `font` | `{sans, mono}`: Caelestia's fonts (`appearance.font.family` in `../shell.json`) | Caelestia's default |
+| `font` | `{sans, mono}`: Caelestia's fonts (see Fonts below) | Caelestia's default |
 | `animations` | Hyprland animations by leaf, e.g. `{"windowsIn": {"speed": 4.5, "bezier": "windowPop", "style": "popin 50%"}}` | a leaf left out keeps its current value |
 
 Hyprland-side settings (windowfx, cursorfx, trail, animations, transition) are applied by
 `set_rice()`; the rest (scheme, wallpaper, cursor, fonts) by `rice-picker --apply <name>`, which
 `set_rice()` runs.
+
+## Fonts
+
+A rice's fonts must be installed: they are in `nixos/modules/fonts.nix` (with the Caelestia desktop).
+`rice-picker --apply` writes them to every text style in `../shell.json` (`appearance.font.{headline,title,body,label}.family`
+for sans, `appearance.font.mono.family`); Caelestia picks the change up live. A font installed while the shell
+runs is only seen after `caelestia shell -k && caelestia shell -d`.
+
+| Rice | Sans | Mono |
+|---|---|---|
+| adaptive | Caelestia's default (no font set) | Caelestia's default |
+| petals | Quicksand (round, soft) | Maple Mono NF (rounded, cursive italics) |
+| vampire | EB Garamond (old-world serif) | VictorMono Nerd Font (sharp cursive italics) |
 
 ## Wallpapers
 

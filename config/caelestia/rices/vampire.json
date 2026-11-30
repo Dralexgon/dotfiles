@@ -19,8 +19,8 @@
         "size": 24
     },
     "font": {
-        "sans": null,
-        "mono": null
+        "sans": "EB Garamond",
+        "mono": "VictorMono Nerd Font"
     },
     "animations": {
         "windowsIn": {

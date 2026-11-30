@@ -19,8 +19,8 @@
         "size": 24
     },
     "font": {
-        "sans": null,
-        "mono": null
+        "sans": "Quicksand",
+        "mono": "Maple Mono NF"
     },
     "animations": {
         "windowsIn": {

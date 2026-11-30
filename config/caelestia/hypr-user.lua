@@ -129,7 +129,7 @@ hl.window_rule({
         class = "^(dev\\.dralexgon\\.RicePicker)$"
     },
     float = true,
-    size = "980 380",
+    size = "980 450",
     center = true
 })
 

@@ -2,6 +2,23 @@
     "appearance": {
         "transparency": {
             "enabled": true
+        },
+        "font": {
+            "headline": {
+                "family": "Quicksand"
+            },
+            "title": {
+                "family": "Quicksand"
+            },
+            "body": {
+                "family": "Quicksand"
+            },
+            "label": {
+                "family": "Quicksand"
+            },
+            "mono": {
+                "family": "Maple Mono NF"
+            }
         }
     },
     "background": {

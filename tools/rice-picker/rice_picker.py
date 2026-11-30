@@ -50,7 +50,8 @@ WINDOWFX = ["off", "petals", "blood", "blood-legacy"]
 CURSORFX = ["off", "petals", "blood", "image"]
 ANIM_LEAVES = ["windowsIn", "windowsOut"]  # always shown in the settings
 SWATCHES = ("primary", "secondary", "tertiary", "surfaceContainer", "background")
-FOLDED, UNFOLDED = (980, 380), (980, 880)  # window size; the folded one is the Hyprland window rule
+FOLDED, UNFOLDED = (980, 450), (980, 900)  # window size; the folded one is the Hyprland window rule
+CARDS_HEIGHT = 260  # the cards' height, kept when the settings unfold
 
 # used when scheme.json is missing or broken
 FALLBACK = {"background": "0A0506", "onBackground": "EFE3E4", "surfaceContainer": "0D0607",
@@ -184,24 +185,31 @@ def run(*cmd):
     return None
 
 
+# Caelestia's text styles (appearance.font.<style>.family in shell.json) and the rice font each takes
+FONT_STYLES = {"headline": "sans", "title": "sans", "body": "sans", "label": "sans", "mono": "mono"}
+
+
 def set_fonts(font):
-    """Caelestia's sans / mono fonts (appearance.font.family in shell.json); null removes the key,
-    so Caelestia uses its default. The file is only rewritten when something changes."""
+    """Caelestia's fonts: the rice's sans goes to every text style, its mono to the mono one. null
+    removes the key, so Caelestia uses its default. Caelestia reloads shell.json live. The file is
+    only rewritten when something changes."""
     try:
         data = json.loads(SHELL_JSON.read_text())
     except (OSError, ValueError) as e:
         return f"shell.json: {e}"
     before = json.dumps(data)
     appearance = data.setdefault("appearance", {})
-    family = appearance.setdefault("font", {}).setdefault("family", {})
-    for key in ("sans", "mono"):
+    fonts = appearance.setdefault("font", {})
+    fonts.pop("family", None)  # the old {sans, mono} key, unknown to Caelestia now
+    for style, key in FONT_STYLES.items():
+        entry = fonts.setdefault(style, {})
         if (font or {}).get(key):
-            family[key] = font[key]
+            entry["family"] = font[key]
         else:
-            family.pop(key, None)
-    if not family:
-        appearance["font"].pop("family")
-    if not appearance["font"]:
+            entry.pop("family", None)
+        if not entry:
+            fonts.pop(style)
+    if not fonts:
         appearance.pop("font")
     if json.dumps(data) != before:
         SHELL_JSON.write_text(json.dumps(data, indent=4, ensure_ascii=False) + "\n")
@@ -568,8 +576,9 @@ def run_gui():
             header = Gtk.Box(spacing=12)
             text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             text.append(label("Choose your rice", "title"))
-            text.append(label("Click a card, or press its number. SUPER + SHIFT + R cycles them too. "
-                              "⚙ shows a rice's settings.", "subtitle", wrap=True))
+            text.append(label("Click a card or press its number · SUPER + SHIFT + R cycles them · "
+                              "⚙ for a rice's settings", "subtitle",
+                              ellipsize=Pango.EllipsizeMode.END))  # wrapping changes the header's height
             header.append(text)
             self.new_name = Gtk.Entry(placeholder_text="new-rice-name", width_chars=14, valign=Gtk.Align.CENTER)
             self.new_name.connect("activate", lambda *_: self.new_rice())
@@ -580,13 +589,16 @@ def run_gui():
             header.append(new)
             box.append(header)
 
-            self.row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16, homogeneous=True)
-            self.row.set_size_request(-1, FOLDED[1] - 150)
+            # The cards' vexpand would spread to the row and stretch them as the window grows:
+            # show_settings() gives the extra height to the row when folded, to the settings when unfolded
+            self.row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16, homogeneous=True, vexpand=True)
+            self.row.set_size_request(-1, CARDS_HEIGHT)
             box.append(self.row)
 
-            self.revealer = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, vexpand=True)
+            self.revealer = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN, vexpand=False)
             self.scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
             self.revealer.set_child(self.scroller)
+            self.revealer.connect("notify::child-revealed", self.on_revealed)
             box.append(self.revealer)
 
             self.status = label("", "status", wrap=True)
@@ -672,10 +684,16 @@ def run_gui():
                     card.gear.set_active(n == name)
             if name:
                 self.scroller.set_child(Editor(self, self.rices[name]))
+            self.row.set_vexpand(name is None)
+            self.revealer.set_vexpand(name is not None)
             self.revealer.set_reveal_child(name is not None)
             if name and not was_open:
                 resize_window(*UNFOLDED)
-            elif not name and was_open:
+            # folding: on_revealed() shrinks the window once the settings are gone, before that
+            # GTK still needs the room and the window would stay taller
+
+        def on_revealed(self, revealer, _pspec):
+            if not revealer.get_child_revealed() and self.open_name is None:
                 resize_window(*FOLDED)
 
         # ---- actions
@@ -745,7 +763,12 @@ def run_gui():
                 return "#" + c.get(key, fallback)
 
             css = f"""
-            window.rice-picker {{ background: {col('background')}; color: {col('onBackground')}; }}
+            /* GTK 4.24 takes the window's blur from backdrop-filter (ext-background-effect): without it
+               Hyprland draws no blur behind GTK windows, only the sharp windows below */
+            window.rice-picker {{
+                background: alpha({col('background')}, 0.8); color: {col('onBackground')};
+                backdrop-filter: blur(10px);
+            }}
             .content {{ padding: 28px; }}
             .title {{ font-size: 22pt; font-weight: 800; }}
             .subtitle, .effects, .path {{ color: {col('onSurfaceVariant')}; }}
