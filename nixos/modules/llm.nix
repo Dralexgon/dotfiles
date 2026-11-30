@@ -1,4 +1,4 @@
-{ pkgs, pkgs-stable, ... }:
+{ lib, pkgs, pkgs-stable, ... }:
 
 {
   imports = [
@@ -9,6 +9,8 @@
     enable = true;
     package = pkgs.ollama-rocm; # AMD GPU (RX 9070 XT is gfx1201, built by nixpkgs ROCm)
   };
+  # Don't start Ollama at boot: start it by hand (sudo systemctl start ollama) or with alex-llm
+  systemd.services.ollama.wantedBy = lib.mkForce [ ];
 
   environment.systemPackages = with pkgs; [
     opencode
