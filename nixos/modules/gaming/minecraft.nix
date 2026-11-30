@@ -86,8 +86,12 @@ in
 
     libglvnd # For minecraft forge
 
-    # Horizon launcher with its native-mod build environment (see the let block)
-    horizon-launcher
+    # Horizon launcher with its native-mod build environment (see the let block).
+    # Off since 2026-11-25: github.com/horizon-rust/horizon (and horizon-mods) returns 404,
+    # so the release tarball can't be downloaded. Reason unconfirmed (an automated flag under
+    # appeal, per the project; not a DMCA). Uncomment once the repo is back, then run
+    # update-horizon-launcher.sh.
+    # horizon-launcher
   ];
 
   # Minecraft server module
