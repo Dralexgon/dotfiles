@@ -13,5 +13,6 @@
     inspector # "About your computer" app
     fragments # Bit torrent client
     gpu-screen-recorder # Screen recorder that use GPU for encoding (much better performance)
+    obs-studio # another screen recorder but with more features
   ];
 }
