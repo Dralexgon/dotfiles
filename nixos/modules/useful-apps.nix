@@ -14,5 +14,7 @@
     fragments # Bit torrent client
     gpu-screen-recorder # Screen recorder that use GPU for encoding (much better performance)
     obs-studio # another screen recorder but with more features
+    yt-dlp # YouTube downloader (the Wholmund wiki turns YouTube music links into MP3)
+    ffmpeg # Audio/video converter (used by yt-dlp)
   ];
 }
