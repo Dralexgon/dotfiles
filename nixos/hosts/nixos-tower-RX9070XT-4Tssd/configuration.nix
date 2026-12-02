@@ -39,7 +39,7 @@
     # ./../../modules/nvidia-drivers.nix
     ./../../modules/passwordless-rebuild.nix
     # ./../../modules/quality-of-life.nix
-    # ./../../modules/quickshell.nix
+    ./../../modules/quickshell.nix
     ./../../modules/razer.nix
     ./../../modules/ricing.nix
     ./../../modules/ricing-tools.nix
