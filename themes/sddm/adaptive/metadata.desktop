@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=adaptive
+Description=Material You login screen: the current wallpaper and the colours Caelestia took from it
+Author=Dralexgon
+License=MIT
+Type=sddm-theme
+Version=1.0
+ConfigFile=theme.conf
+MainScript=Main.qml
+Theme-Id=adaptive
+Theme-API=2.0
+QtVersion=6

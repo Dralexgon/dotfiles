@@ -29,12 +29,15 @@ let
   # - predatoria (vampire): blood drips, Predatoria crest, bleeding password field, eyelids on login
   # - petals: falling petals, a flower blooming behind the avatar, blossom password dots, petal
   #   burst on login (the twin of the petals lock screen, sharing its PetalShape.qml)
+  # - adaptive: the current wallpaper with Caelestia's Material You colours, Material shapes,
+  #   a ripple on login (its data is synced by login-rice-adaptive below)
   sddm-rice = pkgs.runCommand "sddm-rice-theme" { } ''
     t=$out/share/sddm/themes/rice
     mkdir -p $t
     cp ${../../../themes/sddm/rice}/* $t/
     cp -r ${../../../themes/sddm/predatoria} $t/predatoria
     cp -r ${../../../themes/sddm/petals} $t/petals
+    cp -r ${../../../themes/sddm/adaptive} $t/adaptive
     chmod -R u+w $t
     cp ${../../../themes/sddm/vampire.jpg} $t/predatoria/background.jpg
     cp ${../../../themes/sddm/petals.jpg} $t/petals/background.jpg
@@ -97,6 +100,47 @@ in
       # set_rice() (config/caelestia/hypr-user.lua) leaves the current rice's name here as an
       # empty file, for the "rice" theme: the greeter can't read the home folder.
       systemd.tmpfiles.rules = [ "d /var/lib/login-rice 0755 ${username} - -" ];
+    })
+
+    # The adaptive login screen shows the current wallpaper and Caelestia's colours: copy them
+    # to /var/lib/login-rice/.adaptive (hidden, so set_rice() leaves it alone) whenever they change.
+    # The colours become a QML file (Scheme.qml): QML can load one, but not read a JSON file.
+    (lib.mkIf (cfg.displayManager == "sddm" && has "caelestia") {
+      systemd.user.services.login-rice-adaptive = {
+        description = "Copy the wallpaper and colours to the adaptive login screen";
+        unitConfig.ConditionUser = username;
+        wantedBy = [ "default.target" ];
+        path = [ pkgs.jq pkgs.imagemagick pkgs.coreutils ];
+        serviceConfig.Type = "oneshot";
+        script = ''
+          state="''${XDG_STATE_HOME:-$HOME/.local/state}/caelestia"
+          out=/var/lib/login-rice/.adaptive
+          mkdir -p "$out"
+          if [ -f "$state/scheme.json" ]; then
+            scheme=$(jq -c '{mode, colours}' "$state/scheme.json")
+            printf 'import QtQml\nQtObject {\n    readonly property var scheme: (%s)\n}\n' "$scheme" > "$out/Scheme.qml.tmp"
+            mv "$out/Scheme.qml.tmp" "$out/Scheme.qml"
+          fi
+          wall=$(cat "$state/wallpaper/path.txt" 2>/dev/null || true)
+          if [ -f "$wall" ]; then
+            stamp="$wall $(stat -c %Y "$wall")"
+            if [ "$stamp" != "$(cat "$out/wallpaper.src" 2>/dev/null)" ]; then
+              # first frame (gifs), no bigger than 4K, as a jpg: quick to load for the greeter
+              magick "$wall[0]" -resize '3840x2160^>' -quality 92 "$out/wallpaper.tmp.jpg"
+              mv "$out/wallpaper.tmp.jpg" "$out/wallpaper.jpg"
+              echo "$stamp" > "$out/wallpaper.src"
+            fi
+          fi
+        '';
+      };
+      systemd.user.paths.login-rice-adaptive = {
+        unitConfig.ConditionUser = username;
+        wantedBy = [ "default.target" ];
+        pathConfig.PathChanged = [
+          "%h/.local/state/caelestia/scheme.json"
+          "%h/.local/state/caelestia/wallpaper/path.txt"
+        ];
+      };
     })
   ]);
 }

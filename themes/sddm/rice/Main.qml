@@ -1,6 +1,7 @@
 // Rice: the login screen follows the current rice (config/caelestia/hypr-user.lua, "Rices").
 // set_rice() leaves one empty file named after the rice in /var/lib/login-rice (the greeter can't
-// read the home folder). petals -> the petals theme, anything else -> predatoria (vampire).
+// read the home folder). petals -> petals, adaptive -> adaptive (its wallpaper and colours are in
+// /var/lib/login-rice/.adaptive), anything else -> predatoria (vampire).
 // FolderListModel and not a file read: QML only reads local files with QML_XHR_ALLOW_FILE_READ.
 import QtQuick
 import Qt.labs.folderlistmodel
@@ -18,8 +19,9 @@ Rectangle {
         if (rice !== "")
             return;
         for (let i = 0; i < marker.count; i++) {
-            if (marker.get(i, "fileName") === "petals") {
-                rice = "petals";
+            const name = marker.get(i, "fileName");
+            if (name === "petals" || name === "adaptive") {
+                rice = name;
                 return;
             }
         }

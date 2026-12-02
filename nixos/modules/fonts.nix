@@ -17,7 +17,7 @@ in
     eb-garamond nerd-fonts.victor-mono # vampire: old-world serif, sharp cursive mono
   ]
   # SDDM "rice" login theme (themes/sddm)
-  ++ lib.optionals (desktop.enabled != [ ] && desktop.displayManager == "sddm") [ cinzel quicksand ];
+  ++ lib.optionals (desktop.enabled != [ ] && desktop.displayManager == "sddm") [ cinzel quicksand rubik ];
 
   # fonts.fontDir.enable = true;
 }
