@@ -1,5 +1,30 @@
-{ lib, pkgs, pkgs-stable, ... }:
+{ lib, pkgs, pkgs-stable, username, ... }:
 
+let
+  models = "/home/${username}/dev/ai/llama/models";
+  # Models the router offers (opencode's "llama" provider: config/opencode/opencode.json).
+  # [*] applies to every model; each section name is the model id in the API.
+  routerPresets = pkgs.writeText "llama-router-models.ini" ''
+    [*]
+    ctx-size = 65536
+    fit = on
+    fit-target = 4096
+    flash-attn = on
+    cache-type-k = q8_0
+    cache-type-v = q8_0
+    jinja = true
+    sleep-idle-seconds = 600
+
+    [qwen3.8-9b]
+    model = ${models}/qwen3.8-9b-distill-uncensored-heretic-Q4_K_M.gguf
+
+    [qwen3.5-9b]
+    model = ${models}/qwen3.5-9b-abliterated-huihui.gguf
+
+    [gemma-4-26b]
+    model = ${models}/gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf
+  '';
+in
 {
   imports = [
     ./epita/docker.nix
@@ -29,6 +54,19 @@
 
     claude-code
   ];
+
+  # llama-server router on port 8094 (used by opencode): lists the models above and starts
+  # one on its first request (one at a time). The router alone uses no VRAM, and a model
+  # unloads after 10 idle minutes. With another llama-server in the VRAM (Fireside 8091,
+  # Nova 8092...), --fit puts the model on the CPU: much slower.
+  systemd.user.services.llama-router = {
+    description = "llama-server router (opencode models)";
+    wantedBy = [ "default.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.llama-cpp-rocm}/bin/llama-server --host 127.0.0.1 --port 8094 --models-preset ${routerPresets} --models-max 1";
+      Restart = "on-failure";
+    };
+  };
 
   # programs.nix-ld.enable = true;   # lets pip wheels (ctranslate2, onnxruntime) run
 

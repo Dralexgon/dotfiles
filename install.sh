@@ -48,6 +48,7 @@ Steps:
   5. Dotfile configuration: symlinks selected config groups from config/
      into \$HOME (bash -> ~/.bashrc, ssh -> ~/.ssh/config,
      clang-format -> ~/.clang-format,
+     opencode/opencode.json -> ~/.config/opencode/opencode.json,
      others -> ~/.config/<name>), offering
      to back up existing files first.
 
@@ -923,6 +924,7 @@ dotfile_links() {
 		bash) DOTFILE_LINKS=("bash/bashrc|$HOME/.bashrc") ;;
 		ssh) DOTFILE_LINKS=("ssh/config|$HOME/.ssh/config") ;; # never the keys
 		clang-format) DOTFILE_LINKS=("clang-format/clang-format|$HOME/.clang-format") ;;
+		opencode) DOTFILE_LINKS=("opencode/opencode.json|$HOME/.config/opencode/opencode.json") ;; # not service.json (password)
 		*) DOTFILE_LINKS=("$1|$HOME/.config/$1") ;;
 	esac
 }
