@@ -14,12 +14,14 @@ let
     rocmGpuTargets = [ "gfx1201" ];
   };
 
-  # A chat model (opencode's "llama" provider: config/opencode/opencode.json). --fit sizes the
-  # context and the GPU layers to the free VRAM, keeping llama.cpp's default 1 GiB margin.
-  llm = name: file: {
+  # A chat model (opencode's "llama" provider: config/opencode/opencode.json, Fireside, Nova).
+  # --fit sizes the context and the GPU layers to the free VRAM and keeps 4 GiB of it free: at
+  # ~15.4 GB used, Hyprland crashed (amdgpu "Not enough memory for command submission").
+  llm = name: file: extra: {
     inherit name;
     cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --host 127.0.0.1 --port \${PORT} -m ${models}/${file}"
-      + " --ctx-size 65536 --fit on --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui";
+      + " --fit on --fit-target 4096 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui"
+      + " ${extra}";
     metadata.kind = "text";
   };
 
@@ -47,9 +49,16 @@ let
     startPort = 10001;
     apiKeys = lib.optional withKey "\${env.LLAMA_SWAP_API_KEY}";
     models = {
-      "qwen3.8-9b" = llm "Qwen 3.8 9B" "qwen3.8-9b-distill-uncensored-heretic-Q4_K_M.gguf";
-      "qwen3.5-9b" = llm "Qwen 3.5 9B" "qwen3.5-9b-abliterated-huihui.gguf";
-      "gemma-4-26b" = llm "Gemma 4 26B A4B" "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf";
+      "qwen3.8-9b" = llm "Qwen 3.8 9B" "qwen3.8-9b-distill-uncensored-heretic-Q4_K_M.gguf" "--ctx-size 65536";
+      # Nova's Lilith
+      "qwen3.5-9b" = llm "Qwen 3.5 9B" "qwen3.5-9b-abliterated-huihui.gguf" "--ctx-size 65536";
+      # Fireside's model: 128K context in one slot, eyes (the mmproj, on the CPU), and
+      # --load-mode none: the experts --fit leaves on the CPU are loaded in RAM instead of
+      # mmapped, or the kernel evicts them under memory pressure and prompts crawl.
+      "gemma-4-26b" = llm "Gemma 4 26B A4B" "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf" (
+        "--ctx-size 131072 --parallel 1 --cache-ram 2048 --load-mode none"
+        + " --mmproj ${models}/gemma-4-26B-A4B-it-mmproj-BF16.gguf --no-mmproj-offload"
+      );
 
       "z-image-turbo" = image "Z-Image Turbo" (zimage "Qwen3-4B-Q5_K_M.gguf");
       "z-image-turbo-uncensored" = image "Z-Image Turbo (uncensored)" (zimage "Z-Image-AbliteratedV1.Q5_K_M.gguf");
@@ -80,7 +89,7 @@ in
     ./epita/docker.nix
   ];
 
-  # Local models run on llama.cpp's llama-server (Fireside, Nova, Adrasteia), not Ollama.
+  # Local models run on llama.cpp's llama-server and stable-diffusion.cpp, through llama-swap.
   # Ollama, kept here in case I want it back:
   # services.ollama = {
   #   enable = true;
@@ -106,10 +115,9 @@ in
     claude-code
   ];
 
-  # llama-swap on port 8094 (opencode, imagegen, the Funnel): see swapSettings above. It alone uses
-  # no VRAM. A user service, not the NixOS module's system one: that one can't read ~/dev/ai.
-  # Fireside, Nova and Adrasteia still run their own llama-server (8091-8093) for now: while one
-  # of them holds the VRAM, --fit puts a llama-swap chat model on the CPU (much slower).
+  # llama-swap on port 8094 (opencode, imagegen, Fireside, Nova, the Funnel): see swapSettings
+  # above. It alone uses no VRAM. A user service, not the NixOS module's system one: that one
+  # can't read ~/dev/ai.
   systemd.user.services.llama-swap = {
     description = "llama-swap (local models on demand, one at a time)";
     wantedBy = [ "default.target" ];
