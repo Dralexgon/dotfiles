@@ -67,7 +67,7 @@
     };
 
     # My private repo (Dralexgon/dotfiles-private, cloned by install.sh): personal modules
-    # (my-websites) for my own hosts, see hostModules. Inputs are only
+    # (the portal) for my own hosts, see hostModules. Inputs are only
     # fetched when used, so the other hosts build without it. Without that clone,
     # `nix flake update` fails on this input: update the others by name instead
     # (nixcfg does it for you).

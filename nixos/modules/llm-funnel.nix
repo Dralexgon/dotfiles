@@ -67,7 +67,7 @@ in
     "-${keyDir}/keys.map:/var/lib/llama-funnel/keys.map"
   ];
 
-  # Same pattern as the hub's Funnel (dotfiles-private my-websites.nix): re-applied every minute,
+  # Same pattern as the portal's Funnel (dotfiles-private portal.nix): re-applied every minute,
   # since the serve config is shared and a re-login or another script could drop it.
   systemd.services.llama-funnel = lib.mkIf config.services.tailscale.enable {
     description = "Tailscale Funnel for the opencode llama-server";
