@@ -6,7 +6,8 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "llama.cpp (local)",
       "options": {
-        "baseURL": "http://127.0.0.1:8094/v1"
+        "baseURL": "http://127.0.0.1:8094/v1",
+        "apiKey": "{file:~/dev/ai/llama-funnel/api-key}"
       },
       "models": {
         "qwen3.8-9b": {

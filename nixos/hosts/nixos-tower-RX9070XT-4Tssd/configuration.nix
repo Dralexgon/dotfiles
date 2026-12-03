@@ -32,6 +32,7 @@
     ./../../modules/hyprland-utils.nix
     ./../../modules/latest-kernel.nix
     ./../../modules/llm.nix
+    ./../../modules/llm-funnel.nix
     inputs.voice-changer.nixosModules.default # Applio voice changer + virtual mic
     ./../../modules/dev/core.nix
     ./../../modules/nix.nix

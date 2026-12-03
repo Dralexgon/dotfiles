@@ -63,7 +63,14 @@ in
     description = "llama-server router (opencode models)";
     wantedBy = [ "default.target" ];
     serviceConfig = {
-      ExecStart = "${pkgs.llama-cpp-rocm}/bin/llama-server --host 127.0.0.1 --port 8094 --models-preset ${routerPresets} --models-max 1";
+      # With a key from ~/dev/ai/llama-funnel/key.sh (llm-funnel.nix), requests need it too,
+      # opencode's included. Without one the router stays open, on 127.0.0.1 only.
+      ExecStart = pkgs.writeShellScript "llama-router" ''
+        key=/home/${username}/dev/ai/llama-funnel/api-key
+        exec ${pkgs.llama-cpp-rocm}/bin/llama-server --host 127.0.0.1 --port 8094 \
+          --models-preset ${routerPresets} --models-max 1 \
+          $([ -s "$key" ] && echo --api-key-file "$key")
+      '';
       Restart = "on-failure";
     };
   };
