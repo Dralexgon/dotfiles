@@ -3,8 +3,8 @@
 let
   home = "/home/${username}";
   models = "${home}/dev/ai/llama/models";
-  # Image models, in ComfyUI's folder layout (diffusion_models/, text_encoders/, vae/, loras/...)
-  images = "${home}/dev/ai/comfyui/models";
+  # Image models, one folder per kind (checkpoints/, diffusion_models/, text_encoders/, vae/, loras/, upscale_models/)
+  images = "${home}/dev/ai/image-models";
   keyFile = "${home}/dev/ai/llama-funnel/api-key";
 
   # sd-cli / sd-server on ROCm, built for the RX 9070 XT only (faster to build). Not Vulkan:
