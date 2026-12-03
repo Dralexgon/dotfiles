@@ -1,3 +1,4 @@
 # nixos/hardware-configuration.nix
 
 __pycache__/
+.vscode/
