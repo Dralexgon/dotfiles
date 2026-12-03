@@ -1,9 +1,9 @@
 { config, lib, pkgs, username, ... }:
 
-# The opencode llama-server router (llm.nix, 127.0.0.1:8094) on the internet:
-#   Tailscale Funnel :10000 -> nginx 127.0.0.1:8095 -> llama-server 127.0.0.1:8094
+# llama-swap (llm.nix, 127.0.0.1:8094: opencode's models and the image models) on the internet:
+#   Tailscale Funnel :10000 -> nginx 127.0.0.1:8095 -> llama-swap 127.0.0.1:8094
 # The key lives in ~/dev/ai/llama-funnel (`./key.sh`, see its README), never in the Nix store.
-# nginx refuses anything without it, and llama-server checks it again (--api-key-file in llm.nix).
+# nginx refuses anything without it, and llama-swap checks it again (its apiKeys in llm.nix).
 # Turn off: comment this module out, rebuild, then `tailscale funnel --https=10000 off`.
 let
   keyDir = "/home/${username}/dev/ai/llama-funnel";
@@ -70,7 +70,7 @@ in
   # Same pattern as the portal's Funnel (dotfiles-private portal.nix): re-applied every minute,
   # since the serve config is shared and a re-login or another script could drop it.
   systemd.services.llama-funnel = lib.mkIf config.services.tailscale.enable {
-    description = "Tailscale Funnel for the opencode llama-server";
+    description = "Tailscale Funnel for llama-swap (local models)";
     wantedBy = [ "multi-user.target" ];
     after = [ "tailscaled.service" "network-online.target" ];
     wants = [ "network-online.target" ];

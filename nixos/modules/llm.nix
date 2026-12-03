@@ -1,28 +1,79 @@
 { lib, pkgs, pkgs-stable, username, ... }:
 
 let
-  models = "/home/${username}/dev/ai/llama/models";
-  # Models the router offers (opencode's "llama" provider: config/opencode/opencode.json).
-  # [*] applies to every model; each section name is the model id in the API.
-  routerPresets = pkgs.writeText "llama-router-models.ini" ''
-    [*]
-    ctx-size = 65536
-    fit = on
-    flash-attn = on
-    cache-type-k = q8_0
-    cache-type-v = q8_0
-    jinja = true
-    sleep-idle-seconds = 600
+  home = "/home/${username}";
+  models = "${home}/dev/ai/llama/models";
+  # Image models, in ComfyUI's folder layout (diffusion_models/, text_encoders/, vae/, loras/...)
+  images = "${home}/dev/ai/comfyui/models";
+  keyFile = "${home}/dev/ai/llama-funnel/api-key";
 
-    [qwen3.8-9b]
-    model = ${models}/qwen3.8-9b-distill-uncensored-heretic-Q4_K_M.gguf
+  # sd-cli / sd-server on ROCm, built for the RX 9070 XT only (faster to build). Not Vulkan:
+  # Chroma lost the Vulkan device and reset the GPU; on ROCm it runs fine (tested 2026-12-03).
+  stable-diffusion = pkgs.stable-diffusion-cpp.override {
+    rocmSupport = true;
+    rocmGpuTargets = [ "gfx1201" ];
+  };
 
-    [qwen3.5-9b]
-    model = ${models}/qwen3.5-9b-abliterated-huihui.gguf
+  # A chat model (opencode's "llama" provider: config/opencode/opencode.json). --fit sizes the
+  # context and the GPU layers to the free VRAM, keeping llama.cpp's default 1 GiB margin.
+  llm = name: file: {
+    inherit name;
+    cmd = "${pkgs.llama-cpp-rocm}/bin/llama-server --host 127.0.0.1 --port \${PORT} -m ${models}/${file}"
+      + " --ctx-size 65536 --fit on --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --jinja --no-webui";
+    metadata.kind = "text";
+  };
 
-    [gemma-4-26b]
-    model = ${models}/gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf
-  '';
+  # An image model: one sd-server per model (it preloads the model given on its command line).
+  # The flags after the model files are its defaults when a request leaves them out.
+  image = name: args: {
+    inherit name;
+    cmd = "${stable-diffusion}/bin/sd-server --listen-ip 127.0.0.1 --listen-port \${PORT}"
+      + " --vae-tiling --lora-model-dir ${images}/loras ${args}";
+    checkEndpoint = "/sdapi/v1/sd-models"; # sd-server has no /health
+    metadata.kind = "image";
+  };
+  zimage = encoder: "--diffusion-model ${images}/diffusion_models/z-image-turbo-Q5_K_M.gguf"
+    + " --llm ${images}/text_encoders/${encoder} --vae ${images}/vae/ae.safetensors --steps 8 --cfg-scale 1";
+
+  # llama-swap: every local model behind one port. A request names its model; llama-swap starts
+  # it and stops whatever else is loaded first (no groups = one model in the VRAM at a time), so
+  # apps never load two models over each other. A request still running (a picture being drawn,
+  # an answer being written) is never cut: the next swap waits for it. Idle models unload after
+  # 10 minutes. Its web UI (models, logs, activity) is http://127.0.0.1:8094/ui/.
+  swapSettings = withKey: {
+    healthCheckTimeout = 300; # Gemma 26B with --fit takes a while
+    globalTTL = 600;
+    logToStdout = "proxy";
+    startPort = 10001;
+    apiKeys = lib.optional withKey "\${env.LLAMA_SWAP_API_KEY}";
+    models = {
+      "qwen3.8-9b" = llm "Qwen 3.8 9B" "qwen3.8-9b-distill-uncensored-heretic-Q4_K_M.gguf";
+      "qwen3.5-9b" = llm "Qwen 3.5 9B" "qwen3.5-9b-abliterated-huihui.gguf";
+      "gemma-4-26b" = llm "Gemma 4 26B A4B" "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf";
+
+      "z-image-turbo" = image "Z-Image Turbo" (zimage "Qwen3-4B-Q5_K_M.gguf");
+      "z-image-turbo-uncensored" = image "Z-Image Turbo (uncensored)" (zimage "Z-Image-AbliteratedV1.Q5_K_M.gguf");
+      # ~12 GB of weights: only this one streams them from RAM (--offload-to-cpu)
+      "chroma1-hd" = image "Chroma1-HD (uncensored)" (
+        "--diffusion-model ${images}/diffusion_models/Chroma1-HD-Q5_K_S.gguf"
+        + " --t5xxl ${images}/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors --vae ${images}/vae/ae.safetensors"
+        + " --offload-to-cpu --steps 26 --cfg-scale 3.5 --sampling-method euler"
+      );
+      "wai-illustrious" = image "WAI Illustrious v17 (anime SDXL)" (
+        "-m ${images}/checkpoints/waiIllustriousSDXL_v170.safetensors --steps 28 --cfg-scale 6 --sampling-method euler_a"
+      );
+    };
+  };
+  # Checked with `llama-swap -validate` at build time, like the NixOS module does
+  swapConfig = withKey:
+    pkgs.runCommandLocal "llama-swap${lib.optionalString withKey "-key"}.yaml" {
+      file = (pkgs.formats.yaml { }).generate "llama-swap.yaml" (swapSettings withKey);
+      nativeBuildInputs = [ pkgs.llama-swap ];
+      LLAMA_SWAP_API_KEY = "validate-only";
+    } ''
+      llama-swap -validate -config $file
+      cp $file $out
+    '';
 in
 {
   imports = [
@@ -41,9 +92,10 @@ in
   environment.systemPackages = with pkgs; [
     opencode
     llama-cpp-rocm # llama-server (GPU through ROCm)
+    llama-swap
     # pkgs-stable.open-webui # Open WebUI now runs in Docker: ~/dev/ai/llama/run.sh
     docker-compose
-    (pkgs.stable-diffusion-cpp.override { vulkanSupport = true; })
+    stable-diffusion
 
     python3
     uv
@@ -54,31 +106,28 @@ in
     claude-code
   ];
 
-  # llama-server router on port 8094 (used by opencode): lists the models above and starts
-  # one on its first request (one at a time). The router alone uses no VRAM, and a model
-  # unloads after 10 idle minutes. With another llama-server in the VRAM (Fireside 8091,
-  # Nova 8092...), --fit puts the model on the CPU: much slower.
-  systemd.user.services.llama-router = {
-    description = "llama-server router (opencode models)";
+  # llama-swap on port 8094 (opencode, imagegen, the Funnel): see swapSettings above. It alone uses
+  # no VRAM. A user service, not the NixOS module's system one: that one can't read ~/dev/ai.
+  # Fireside, Nova and Adrasteia still run their own llama-server (8091-8093) for now: while one
+  # of them holds the VRAM, --fit puts a llama-swap chat model on the CPU (much slower).
+  systemd.user.services.llama-swap = {
+    description = "llama-swap (local models on demand, one at a time)";
     wantedBy = [ "default.target" ];
     # At boot the port can be unbindable for a few seconds: keep retrying instead of
     # hitting the start limit (5 tries in 2 s) and leaving the Funnel on a 502.
     unitConfig.StartLimitIntervalSec = 0;
     serviceConfig = {
       RestartSec = "5s";
-      # The preset is copied to ~/.local/state/llama-router/models.ini so llama-monitor can change
-      # --fit-target (VRAM left free) in its [*]: the value set there is kept across restarts.
-      StateDirectory = "llama-router";
-      # With a key from ~/dev/ai/llama-funnel/key.sh (llm-funnel.nix), requests need it too,
-      # opencode's included. Without one the router stays open, on 127.0.0.1 only.
-      ExecStart = pkgs.writeShellScript "llama-router" ''
-        key=/home/${username}/dev/ai/llama-funnel/api-key
-        preset="$STATE_DIRECTORY/models.ini"
-        fit=$(${pkgs.gnused}/bin/sed -n 's/^fit-target *= *\([0-9]\+\) *$/\1/p' "$preset" 2>/dev/null | ${pkgs.coreutils}/bin/head -n1)
-        ${pkgs.gnused}/bin/sed "''${fit:+/^\[\*\]$/a fit-target = $fit}" ${routerPresets} > "$preset"
-        exec ${pkgs.llama-cpp-rocm}/bin/llama-server --host 127.0.0.1 --port 8094 \
-          --models-preset "$preset" --models-max 1 \
-          $([ -s "$key" ] && echo --api-key-file "$key")
+      # With a key from ~/dev/ai/llama-funnel/key.sh (llm-funnel.nix), every request needs it,
+      # opencode's and imagegen's included. Without one it stays open, on 127.0.0.1 only.
+      ExecStart = pkgs.writeShellScript "llama-swap" ''
+        config=${swapConfig false}
+        if [ -s ${keyFile} ]; then
+          LLAMA_SWAP_API_KEY=$(${pkgs.coreutils}/bin/head -n1 ${keyFile})
+          export LLAMA_SWAP_API_KEY
+          config=${swapConfig true}
+        fi
+        exec ${pkgs.llama-swap}/bin/llama-swap --listen 127.0.0.1:8094 --config "$config"
       '';
       Restart = "on-failure";
     };
