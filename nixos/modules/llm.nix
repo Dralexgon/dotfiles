@@ -61,7 +61,11 @@ in
   systemd.user.services.llama-router = {
     description = "llama-server router (opencode models)";
     wantedBy = [ "default.target" ];
+    # At boot the port can be unbindable for a few seconds: keep retrying instead of
+    # hitting the start limit (5 tries in 2 s) and leaving the Funnel on a 502.
+    unitConfig.StartLimitIntervalSec = 0;
     serviceConfig = {
+      RestartSec = "5s";
       # The preset is copied to ~/.local/state/llama-router/models.ini so llama-monitor can change
       # --fit-target (VRAM left free) in its [*]: the value set there is kept across restarts.
       StateDirectory = "llama-router";
