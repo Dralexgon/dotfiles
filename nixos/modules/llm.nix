@@ -8,7 +8,6 @@ let
     [*]
     ctx-size = 65536
     fit = on
-    fit-target = 4096
     flash-attn = on
     cache-type-k = q8_0
     cache-type-v = q8_0
@@ -63,12 +62,18 @@ in
     description = "llama-server router (opencode models)";
     wantedBy = [ "default.target" ];
     serviceConfig = {
+      # The preset is copied to ~/.local/state/llama-router/models.ini so llama-monitor can change
+      # --fit-target (VRAM left free) in its [*]: the value set there is kept across restarts.
+      StateDirectory = "llama-router";
       # With a key from ~/dev/ai/llama-funnel/key.sh (llm-funnel.nix), requests need it too,
       # opencode's included. Without one the router stays open, on 127.0.0.1 only.
       ExecStart = pkgs.writeShellScript "llama-router" ''
         key=/home/${username}/dev/ai/llama-funnel/api-key
+        preset="$STATE_DIRECTORY/models.ini"
+        fit=$(${pkgs.gnused}/bin/sed -n 's/^fit-target *= *\([0-9]\+\) *$/\1/p' "$preset" 2>/dev/null | ${pkgs.coreutils}/bin/head -n1)
+        ${pkgs.gnused}/bin/sed "''${fit:+/^\[\*\]$/a fit-target = $fit}" ${routerPresets} > "$preset"
         exec ${pkgs.llama-cpp-rocm}/bin/llama-server --host 127.0.0.1 --port 8094 \
-          --models-preset ${routerPresets} --models-max 1 \
+          --models-preset "$preset" --models-max 1 \
           $([ -s "$key" ] && echo --api-key-file "$key")
       '';
       Restart = "on-failure";
