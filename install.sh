@@ -38,8 +38,8 @@ Steps:
      life-manager...). Silent when this machine is logged in to GitHub with
      another account; when it isn't logged in at all, asks whether to log in
      first. Runs before the host setup so that a cloned
-     ~/dev/apps/life-manager preselects tailscale (its own module is in the
-     private repo, added to a host in flake.nix hostModules).
+     ~/dev/apps/life-manager preselects tailscale (my-websites, in the private
+     repo and added to a host in flake.nix hostModules, launches it).
   4. NixOS host setup (optional): creates nixos/hosts/<hostname>/ with the
      hostname, desktops, modules and tools (from tools/) you choose (and the
      target user) and the NixOS release this machine was installed with

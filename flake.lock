@@ -329,11 +329,11 @@
     "private": {
       "flake": false,
       "locked": {
-        "lastModified": 1796325452,
-        "narHash": "sha256-o61yUQ6FoSvXxiue3GUGTva6Mq0TG4tck5g5srfWjCc=",
+        "lastModified": 1796325508,
+        "narHash": "sha256-HID1ucntjG425AcNmHLOXa3OaHSG/KrUWFARFAOAsWk=",
         "ref": "refs/heads/main",
-        "rev": "6dcbe4a28fabcc11f3b6fd9e7729fd802bd20baa",
-        "revCount": 17,
+        "rev": "9b50e6ec85607e5210293fb25cba62e59ab091b4",
+        "revCount": 18,
         "type": "git",
         "url": "file:///home/alex/dotfiles-private"
       },

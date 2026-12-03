@@ -5,7 +5,7 @@ Who I am and how to address me: `~/AGENTS.md`.
 
 ## Layout
 
-- `flake.nix`: one `nixosConfiguration` per directory in `nixos/hosts/` (new host dirs must be git-added). Extra per-host modules go in `hostModules` (the towers get `${inputs.private}/nixos` there: life-manager and my-websites live in `~/dotfiles-private/nixos/`, through the lazy `private` input, `git+file:///home/alex/dotfiles-private`; commit there, then `nix flake update private`). The host's user is `nixos/hosts/<host>/username` (written by `install.sh`), `alex` when missing, given to modules as `username`. Also the `nixcfg` / `rgbfx` apps and dev shells.
+- `flake.nix`: one `nixosConfiguration` per directory in `nixos/hosts/` (new host dirs must be git-added). Extra per-host modules go in `hostModules` (the towers get `${inputs.private}/nixos` there: my-websites (which launches life-manager) lives in `~/dotfiles-private/nixos/`, through the lazy `private` input, `git+file:///home/alex/dotfiles-private`; commit there, then `nix flake update private`). The host's user is `nixos/hosts/<host>/username` (written by `install.sh`), `alex` when missing, given to modules as `username`. Also the `nixcfg` / `rgbfx` apps and dev shells.
 - `nixos/core.nix`: shared base config, imported by every host.
 - `nixos/hosts/<host>/configuration.nix`: per-host config. Modules are toggled by commenting their import line out (that's also what `nixcfg` edits, so keep that format).
 - `nixos/modules/`: optional modules (`desktop/`, `dev/`, `gaming/`, `epita/` are groups).
