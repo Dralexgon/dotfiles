@@ -115,6 +115,7 @@
     #   nixos-tower-RX9070XT       : main pc POWERFUL RX 9070 XT !!!
     #   nixos-tower-RX9070XT-4Tssd : main pc POWERFUL RX 9070 XT !!! (with a 4T SSD)
     #   nixos-gray-laptop          : work laptop, nixos-gray-laptop: 50 nuance...
+    #   nixos-server               : headless Minecraft server (standalone, no core.nix)
     # Per-host extra modules go in hostModules below.
     nixosConfigurations =
       let
