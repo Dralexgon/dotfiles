@@ -76,6 +76,14 @@
       flake = false;
     };
 
+    # Local inference (llama-swap, its model list, llama.cpp / sd.cpp): ~/dev/ai/llama's
+    # module.nix, imported by nixos/modules/llm.nix. Lazy like `private`: only hosts with
+    # llm.nix fetch it. After a commit there: nix flake update llama
+    llama = {
+      url = "git+file:///home/alex/dev/ai/llama";
+      flake = false;
+    };
+
     lanzaboote = {
       # url = "github:nix-community/lanzaboote/0403b4b7e8b2612657f0053a4c315e6c43eee9e6";
       url = "github:nix-community/lanzaboote/v1.1.0";

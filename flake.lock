@@ -210,6 +210,22 @@
         "type": "github"
       }
     },
+    "llama": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796598123,
+        "narHash": "sha256-9ac3uu3SLaW9W0lHFF5SG6o94d2/4TxENQ7n882VApQ=",
+        "ref": "refs/heads/master",
+        "rev": "4c6072839f6b21a9864355b6db336203b4c06598",
+        "revCount": 1,
+        "type": "git",
+        "url": "file:///home/alex/dev/ai/llama"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/alex/dev/ai/llama"
+      }
+    },
     "m3shapes": {
       "inputs": {
         "nixpkgs": [
@@ -411,6 +427,7 @@
         "caelestia-shell": "caelestia-shell_2",
         "hyprliquid": "hyprliquid",
         "lanzaboote": "lanzaboote",
+        "llama": "llama",
         "nixpkgs": "nixpkgs",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixpkgs23": "nixpkgs23",
