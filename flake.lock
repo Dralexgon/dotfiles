@@ -3,11 +3,11 @@
     "alex-inference": {
       "flake": false,
       "locked": {
-        "lastModified": 1796598467,
-        "narHash": "sha256-KZcddg0JLADvFzisnR9TNEN9cqL94NYhp9AUHwr+0Vs=",
+        "lastModified": 1796598980,
+        "narHash": "sha256-2BfrYx7m02K5SUP1MlANdRj8XvUz5UrZxTrTWL9TFHc=",
         "ref": "refs/heads/master",
-        "rev": "ceaee68acf61842053f231d2ac18ca09b2c44550",
-        "revCount": 2,
+        "rev": "75c694dec2b4bb2dd21ea8ca5ca7aa4035b29d69",
+        "revCount": 17,
         "type": "git",
         "url": "file:///home/alex/dev/ai/alex-inference"
       },
