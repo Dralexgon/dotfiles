@@ -78,6 +78,10 @@
 
   # Disable powersave for wifi because it prevents my card from reconnecting after a wifi crash
   networking.networkmanager.wifi.powersave = false;
+  # Direct ethernet link to another PC: "Wired connection 1" is in NetworkManager's
+  # shared mode (ipv4.method shared), its dnsmasq needs DHCP + DNS let through.
+  networking.firewall.interfaces.enp8s0.allowedUDPPorts = [ 53 67 ];
+  networking.firewall.interfaces.enp8s0.allowedTCPPorts = [ 53 ];
 
   # Packages for this host only
   environment.systemPackages = with pkgs; [
