@@ -3,7 +3,7 @@
 //! nixcfg runs in its own tmux server, so closing its window only detaches it:
 //! an update or rebuild keeps going, and launching nixcfg again reattaches.
 //! Under Hyprland its kitty window lives on the special workspace
-//! "special:nixcfg" (a window rule in config/caelestia/hypr-user.lua), so it
+//! "special:nixcfg" (a window rule in config/caelestia/hypr/binds.lua), so it
 //! is hidden and shown again instead of being closed and reopened: SUPER + I
 //! or the tray icon show it, SUPER + I or Escape hide it.
 
@@ -70,7 +70,7 @@ fn hypr_lua(code: &str) {
 }
 
 /// Lua that shows the special workspace, unless it is already shown (like
-/// SUPER + I in config/caelestia/hypr-user.lua).
+/// SUPER + I in config/caelestia/hypr/binds.lua).
 const OPEN_SPECIAL: &str = r#"local a = hl.get_active_special_workspace()
 if not (a and a.name == "special:nixcfg") then hl.dispatch(hl.dsp.focus({ workspace = "special:nixcfg" })) end"#;
 

@@ -150,7 +150,7 @@ cannot name them (with the Lua config, every bind's dispatcher is `__lua`), so
   replaces the default (`was SUPER + T`). Set to `""`, the bind is **removed**
   (struck through). A `kb*` variable Caelestia does not use (a typo) shows up
   under *Unknown variables*.
-- **user**: the `hl.bind(...)` calls of `config/caelestia/hypr-user.lua`,
+- **user**: the `hl.bind(...)` calls of `config/caelestia/hypr-user.lua` and `hypr/*.lua`,
   named by their `description`.
 
 A red `!` marks a conflict: several actions on the same combo, which all run
@@ -161,7 +161,7 @@ the tab is shown.
 | Key | Action |
 |---|---|
 | `/` | Filter by combo, name, action, variable or source (`override`, `user`, `conflict`…) |
-| `e` | Open the file to change the bind in, in `$EDITOR`: `hypr-vars.lua` for Caelestia's variables (at the override's line), `hypr-user.lua` for your binds, Caelestia's `keybinds.lua` for the rest |
+| `e` | Open the file to change the bind in, in `$EDITOR`: `hypr-vars.lua` for Caelestia's variables (at the override's line), the `hypr/*.lua` file for your binds, Caelestia's `keybinds.lua` for the rest |
 
 `python3 tools/nixcfg/legacy/keybinds.py` prints the same list in the terminal
 (`nixcfg --dump` has it too, as JSON).
@@ -232,7 +232,7 @@ command finishes, a desktop notification tells whether it worked. Press `q`
 to really quit.
 
 Under Hyprland, its window is not even closed: a window rule in
-[`hypr-user.lua`](../../config/caelestia/hypr-user.lua) puts it on its own
+[`hypr/binds.lua`](../../config/caelestia/hypr/binds.lua) puts it on its own
 special workspace, `special:nixcfg`, like Caelestia's music or communication
 workspaces. `SUPER + I` shows it, and hides it again; `Esc` in nixcfg hides it
 too. Showing it is a workspace switch, with no new kitty or nixcfg to start.

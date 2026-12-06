@@ -1,6 +1,6 @@
 # Rices
 
-One JSON file per rice. `set_rice()` (`../hypr-user.lua`), `rice <name>` and the Rices app
+One JSON file per rice. `set_rice()` (`../hypr/rices.lua`), `rice <name>` and the Rices app
 (`tools/rice-picker`) all read them, so a new file here is a new rice: no list to update.
 The Rices app can edit them (the ⚙ button on a card) and create new ones.
 

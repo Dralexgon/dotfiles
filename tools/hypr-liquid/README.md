@@ -4,7 +4,7 @@ Nix packaging of [hyprliquid](https://github.com/zaregototsukai/hyprliquid) (by 
 Liquid Glass, Acrylic, Mica and Aero material effects for Hyprland windows. The source is the `hyprliquid` flake input.
 
 `nixos/modules/desktop/caelestia.nix` installs it as `/etc/hypr/plugins/hyprliquid.so`.
-In `config/caelestia/hypr-user.lua` the `hl.plugin.load` line is **commented out**, so it is off by default.
+In `config/caelestia/hypr/plugins.lua` the `hl.plugin.load` line is **commented out**, so it is off by default.
 Uncomment it to get the `kitty-liquid-glass` window rule: Liquid Glass with a dark violet tint on kitty.
 
 ## Tips

@@ -404,7 +404,7 @@ def show_window() -> None:
         clients = []
     for client in clients:
         if client.get("class") == WINDOW_CLASS:
-            # Same as the SUPER + I bind in config/caelestia/hypr-user.lua.
+            # Same as the SUPER + I bind in config/caelestia/hypr/binds.lua.
             subprocess.run(["hyprctl", "eval", "hl.dispatch(hl.dsp.focus("
                             f'{{ window = "address:{client["address"]}" }}))'],
                            capture_output=True)
@@ -1473,7 +1473,7 @@ class NixCfg(App):
     # Keybinds tab (read-only)
 
     def refresh_keybinds(self) -> None:
-        """Caelestia's binds with the hypr-vars.lua overrides, then hypr-user.lua's."""
+        """Caelestia's binds with the hypr-vars.lua overrides, then the ones of hypr-user.lua and hypr/*.lua."""
         self.hypr_binds = keybinds.load(DOTFILES)
         query = self.query_one("#kb-filter", Input).value.strip().lower()
         listing = self.query_one("#keybinds", OptionList)

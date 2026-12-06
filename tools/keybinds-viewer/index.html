@@ -422,10 +422,10 @@ const CONFLICTS = conflictGroups();
 const conflictCombos = CONFLICTS.reduce((n, g) => n + g.combos.length, 0);
 
 function sourceHint(b) {
-  if (b.source === "description") return "hl.bind with a description (config/caelestia/hypr-user.lua)";
+  if (b.source === "description") return "hl.bind with a description (config/caelestia/hypr/*.lua)";
   if (b.source === "dispatcher") return `unnamed ${b.dispatcher} bind`;
   if (b.source === "caelestia") return "Caelestia's keybinds.lua";
-  if (b.source === "xkb") return `${b.detail} (xkb option, set in hypr-user.lua)`;
+  if (b.source === "xkb") return `${b.detail} (xkb option, set in hypr/general.lua)`;
   return `${b.source} (Caelestia variable, override it in hypr-vars.lua)`;
 }
 

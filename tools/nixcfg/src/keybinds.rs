@@ -11,7 +11,7 @@
 //! - the overrides of config/caelestia/hypr-vars.lua, applied on top (the way
 //!   hyprland.lua merges them: a key replaces the default, "" removes the bind);
 //! - the user's own `hl.bind(key, action, { description = ... })` calls of
-//!   config/caelestia/hypr-user.lua.
+//!   config/caelestia/hypr-user.lua and config/caelestia/hypr/*.lua.
 //!
 //! The parser is a small Lua tokenizer: strings ("", '', [[ ]]), comments
 //! (-- and --[[ ]]) and nesting (brackets and function/do/then ... end) are
@@ -807,7 +807,7 @@ fn caelestia_binds(defaults: &Vars, overrides: &Vars, vars_path: &Path, binds_pa
     c.binds
 }
 
-/// The hl.bind calls of hypr-user.lua.
+/// The hl.bind calls of one of the user's Lua files.
 fn user_binds(path: &Path) -> Vec<Bind> {
     let Ok(text) = std::fs::read_to_string(path) else { return vec![] };
     let (tokens, _) = tokenize(&text);
@@ -862,6 +862,21 @@ fn user_binds(path: &Path) -> Vec<Bind> {
     binds
 }
 
+/// The user's Lua files: hypr-user.lua, then the hypr/*.lua modules it requires (by name)
+fn user_files(caelestia: &Path) -> Vec<PathBuf> {
+    let mut modules: Vec<PathBuf> = std::fs::read_dir(caelestia.join("hypr"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "lua"))
+        .collect();
+    modules.sort();
+    let mut files = vec![caelestia.join("hypr-user.lua")];
+    files.extend(modules);
+    files
+}
+
 /// Caelestia's files (installed by the caelestia module, not in the dotfiles)
 pub fn hypr_dir() -> PathBuf {
     crate::cfg::home().join(".config/hypr")
@@ -875,7 +890,9 @@ pub fn load(dotfiles: &Path) -> Vec<Bind> {
     let defaults = read_vars(&default_vars);
     let overrides = read_vars(&user_vars);
     let mut binds = caelestia_binds(&defaults, &overrides, &default_vars, &default_binds, &user_vars);
-    binds.extend(user_binds(&dotfiles.join("config/caelestia/hypr-user.lua")));
+    for path in user_files(&dotfiles.join("config/caelestia")) {
+        binds.extend(user_binds(&path));
+    }
 
     // The same combo bound twice to the same action is harmless (Caelestia binds
     // SUPER + mouse:273 both literally and as kbResizeWindow): shown once

@@ -25,7 +25,7 @@ Escape (when nothing is selected), Ctrl + W or Ctrl + Q close the window.
 | `window.py` | the window: GTK4 + WebKitGTK, single instance (app id `dev.dralexgon.KeybindsViewer`) |
 | `default.nix` | the `keybinds-viewer` command + launcher entry, installed by `nixos/modules/desktop/caelestia.nix` |
 
-The window rule (float, centered, 80 %) and the SUPER + / bind are in `config/caelestia/hypr-user.lua`.
+The window rule (float, centered, 80 %) and the SUPER + / bind are in `config/caelestia/hypr/binds.lua`.
 
 `keybinds_viewer.py` reads `hyprctl binds -j`, names each bind, writes the data into `index.html`
 and opens the result (`$XDG_RUNTIME_DIR/keybinds-viewer.html`) in the browser.
@@ -33,7 +33,7 @@ and opens the result (`$XDG_RUNTIME_DIR/keybinds-viewer.html`) in the browser.
 
 Hyprland's Lua config hides the dispatcher arguments, so names come from, in order:
 1. the bind's description: `hl.bind("SUPER + X", action, { description = "Name" })`
-   (used for our binds in `config/caelestia/hypr-user.lua`)
+   (used for our binds in `config/caelestia/hypr/*.lua`)
 2. Caelestia's `kb*` variables (`~/.config/hypr/variables.lua` + `config/caelestia/hypr-vars.lua`),
    matched by key combo (`VARS` / `WS_VARS` in the script)
 3. Caelestia's binds without a variable (`LITERALS`)

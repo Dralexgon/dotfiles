@@ -1,0 +1,67 @@
+-- My binds, with the window rules of the apps they start. Caelestia's own binds are set through
+-- the kb* variables in hypr-vars.lua. nixcfg's Keybinds tab reads the hl.bind calls of every hypr/*.lua file
+
+-- SUPER + I shows nixcfg (its special workspace), or hides it when it is shown. Without a window
+-- yet it starts one there, like Caelestia's special workspaces (tools/nixcfg/src/window.rs does the same)
+hl.bind("SUPER + I", function()
+    local active = hl.get_active_special_workspace()
+    if active and active.name == "special:nixcfg" then
+        return hl.dispatch(hl.dsp.workspace.toggle_special("nixcfg"))
+    end
+    for _, window in ipairs(hl.get_windows() or {}) do
+        if window.class == "nixcfg" then
+            if window.workspace and window.workspace.name == "special:nixcfg" then
+                hl.dispatch(hl.dsp.focus({ workspace = "special:nixcfg" }))
+            end
+            return hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+        end
+    end
+    hl.dispatch(hl.dsp.focus({ workspace = "special:nixcfg" }))
+    hl.dispatch(hl.dsp.exec_cmd("kitty --class nixcfg --title nixcfg nixcfg", { workspace = "special:nixcfg" }))
+end, { description = "nixcfg (show / hide)" })
+
+-- Nova (voice AI companion, ~/dev/ai/nova): a Quickshell overlay driven by her own backend
+-- SUPER + A opens Nova, then switches her between full screen and the mini orb (top right)
+hl.bind("SUPER + A",
+    hl.dsp.exec_cmd("sh -c 'curl -sf -X POST http://127.0.0.1:8765/api/toggle || exec ~/dev/ai/nova/run.sh'"),
+    { description = "Nova (open / toggle)" })
+
+-- F8 talks to Nova from anywhere, like Space in her window: hold it and she sends when
+-- you let go, or tap it and she listens until the next press (the logic is in Nova.ptt())
+hl.bind("F8", hl.dsp.exec_cmd("curl -s -X POST http://127.0.0.1:8765/api/talk-down"),
+    { description = "Talk to Nova (tap or hold)" })
+hl.bind("F8", hl.dsp.exec_cmd("curl -s -X POST http://127.0.0.1:8765/api/talk-up"), { release = true })
+
+-- SUPER + SHIFT + Return opens kitty with the plain kitty.conf colours (SUPER + Return uses the Caelestia scheme)
+hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("kitty"), { description = "Kitty (plain colours)" })
+
+-- SUPER + ALT + C opens Claude Code in kitty, in ~/dotfiles (trusted, unlike ~, so no trust prompt every time).
+-- A shell stays open after Claude exits. SUPER + C is Caelestia's editor bind (VSCodium, hypr-vars.lua)
+-- Claude's colours (orange on warm dark) from config/kitty/claude.conf, on top of kitty.conf. Its own class
+-- keeps it out of the kitty rules (and the liquid glass one in plugins.lua) and lets the rule below make it fully opaque
+hl.bind("SUPER + ALT + C",
+    hl.dsp.exec_cmd(
+        [[kitty --class claude --config ~/.config/kitty/kitty.conf --config ~/.config/kitty/claude.conf --directory ~/dotfiles bash -lc 'claude; exec bash']]),
+    { description = "Claude Code" })
+
+-- No transparency for the Claude window: overrides Caelestia's 0.95 opacity on every window (active / inactive)
+hl.window_rule({
+    match = {
+        class = "^(claude)$"
+    },
+    opacity = "1.0 override",
+    no_blur = true,
+    fullscreen_state = 0 -- like the kitty rule below: kitty asks to be maximized
+})
+
+-- SUPER + / shows the keyboard with all these shortcuts (tools/keybinds-viewer). The descriptions given
+-- to hl.bind are the names it shows; Caelestia's own binds are named from their kb* variables
+hl.bind("SUPER + Slash", hl.dsp.exec_cmd("keybinds-viewer"), { description = "Keyboard shortcuts" })
+
+hl.window_rule({
+    name = "no-kitty-fullscreen",
+    match = {
+        class = "^kitty$"
+    },
+    fullscreen_state = 0
+})

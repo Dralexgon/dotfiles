@@ -214,7 +214,7 @@ A GTK4 + libadwaita window, coloured by Caelestia's GTK theme
   Ctrl+Q / Ctrl+W close it.
 
 It floats centred (window rule on `dev.dralexgon.rgbfx` in
-`config/caelestia/hypr-user.lua`).
+`config/caelestia/hypr/rules.lua`).
 
 ## Command line
 

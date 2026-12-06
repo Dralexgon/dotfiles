@@ -4,7 +4,7 @@
 Rices are files in ~/.config/caelestia/rices/<name>.json (config/caelestia/rices, see its README).
 Each card shows the rice's palette; clicking one (or pressing 1-9, or Enter on it) calls
 `hyprctl eval "set_rice('<name>')"`, the same function as SUPER + SHIFT + R and `rice <name>`
-(config/caelestia/hypr-user.lua, "Rices"). The ⚙ button on a card unfolds that rice's settings;
+(config/caelestia/hypr/rices.lua). The ⚙ button on a card unfolds that rice's settings;
 "New rice" copies the current one under a new name. The window takes the colours of the
 current scheme and follows it live when the scheme changes.
 
@@ -35,7 +35,7 @@ SHELL_JSON = CAELESTIA / "shell.json"
 RICE_STATE = HOME / ".local/state/caelestia/rice"
 SCHEME_STATE = HOME / ".local/state/caelestia/scheme.json"
 APP_ID = "dev.dralexgon.RicePicker"  # also the Wayland app id, matched by the Hyprland window rule
-DEFAULT_RICE = "vampire"  # same as DEFAULT_RICE in hypr-user.lua
+DEFAULT_RICE = "vampire"  # same as DEFAULT_RICE in hypr/rices.lua
 
 # Key order in the files, and the values a new key gets
 DEFAULTS = {
@@ -217,7 +217,7 @@ def set_fonts(font):
 
 
 def apply_rice(name):
-    """The shell side of a switch (set_rice() in hypr-user.lua does the Hyprland side)."""
+    """The shell side of a switch (set_rice() in hypr/rices.lua does the Hyprland side)."""
     rice = load_rices().get(name)
     if not rice:
         return f"unknown rice {name}"

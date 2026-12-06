@@ -4,7 +4,7 @@ The **Rices** window: switch, edit and create rices. Open it from the app launch
 Launching it again while it is open closes it (if it has the focus) or brings it up.
 
 - Each card shows a rice's palette. Click it, press `1`-`9`, or press Enter on it to switch.
-  This calls `set_rice('<name>')` in `config/caelestia/hypr-user.lua`, the same function as `SUPER + SHIFT + R` and `rice <name>`.
+  This calls `set_rice('<name>')` in `config/caelestia/hypr/rices.lua`, the same function as `SUPER + SHIFT + R` and `rice <name>`.
 - The **⚙** button on a card unfolds that rice's settings: scheme, wallpaper, fonts, cursor, window and cursor effects, animations.
   They are saved to `config/caelestia/rices/<name>.json` (see [its README](../../config/caelestia/rices/README.md)).
 - **New rice** copies the current rice under a new name.

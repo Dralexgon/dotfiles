@@ -1105,7 +1105,7 @@ impl App {
 
     // Keybinds tab (read-only)
 
-    /// Caelestia's binds with the hypr-vars.lua overrides, then hypr-user.lua's.
+    /// Caelestia's binds with the hypr-vars.lua overrides, then the ones of hypr-user.lua and hypr/*.lua.
     fn refresh_keybinds(&mut self) {
         self.hypr_binds = keybinds::load(&DOTFILES);
         let query = self.kb_filter.value.trim().to_lowercase();

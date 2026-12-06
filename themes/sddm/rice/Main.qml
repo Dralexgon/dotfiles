@@ -1,4 +1,4 @@
-// Rice: the login screen follows the current rice (config/caelestia/hypr-user.lua, "Rices").
+// Rice: the login screen follows the current rice (config/caelestia/hypr/rices.lua).
 // set_rice() leaves one empty file named after the rice in /var/lib/login-rice (the greeter can't
 // read the home folder). petals -> petals, adaptive -> adaptive (its wallpaper and colours are in
 // /var/lib/login-rice/.adaptive), anything else -> predatoria (vampire).

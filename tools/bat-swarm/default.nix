@@ -1,7 +1,7 @@
 { pkgs, quickshell }:
 
 # bat-swarm: bats flying across every screen, the vampire rice's transition, played by set_rice()
-# (config/caelestia/hypr-user.lua). A Quickshell overlay (shell.qml) that quits by itself.
+# (config/caelestia/hypr/rices.lua). A Quickshell overlay (shell.qml) that quits by itself.
 # Runs the source in the dotfiles checkout when there is one, so editing it needs no rebuild
 # (like rice-picker). The store copy is only a fallback.
 let

@@ -97,7 +97,7 @@ in
 
       environment.systemPackages = [ sddm-rice ];
 
-      # set_rice() (config/caelestia/hypr-user.lua) leaves the current rice's name here as an
+      # set_rice() (config/caelestia/hypr/rices.lua) leaves the current rice's name here as an
       # empty file, for the "rice" theme: the greeter can't read the home folder.
       systemd.tmpfiles.rules = [ "d /var/lib/login-rice 0755 ${username} - -" ];
     })

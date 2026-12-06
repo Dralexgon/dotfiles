@@ -39,4 +39,4 @@ Every shape is drawn by one fragment shader.
 ## Build
 
 `default.nix` builds it against `pkgs.hyprland`, and `nixos/modules/desktop/caelestia.nix` installs it as `/etc/hypr/plugins/cursorfx.so`,
-loaded in `config/caelestia/hypr-user.lua`. Rebuild after a Hyprland update.
+loaded in `config/caelestia/hypr/plugins.lua`. Rebuild after a Hyprland update.

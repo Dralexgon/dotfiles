@@ -79,7 +79,7 @@ You can also edit `nixos/hosts/<hostname>/configuration.nix` by hand: every modu
 | `SUPER + A` | Open [Nova](#tools), then switch her between full screen and the mini orb |
 | `F8` | Talk to Nova from anywhere (tap or hold) |
 
-The rest are Caelestia's defaults, with my changes in `config/caelestia/hypr-vars.lua` and `config/caelestia/hypr-user.lua`.
+The rest are Caelestia's defaults, with my changes in `config/caelestia/hypr-vars.lua` and `config/caelestia/hypr/` (loaded by `hypr-user.lua`).
 
 ## What's in here
 

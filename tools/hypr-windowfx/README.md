@@ -41,4 +41,4 @@ The rices set `style` (the `windowfx` field of `config/caelestia/rices/<name>.js
 ## Build
 
 `default.nix` builds it against `pkgs.hyprland`, and `nixos/modules/desktop/caelestia.nix` installs it as `/etc/hypr/plugins/windowfx.so`,
-loaded in `config/caelestia/hypr-user.lua`. Rebuild after a Hyprland update.
+loaded in `config/caelestia/hypr/plugins.lua`. Rebuild after a Hyprland update.

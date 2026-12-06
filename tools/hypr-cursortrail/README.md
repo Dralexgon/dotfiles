@@ -24,4 +24,4 @@ The rices set `color` (the `trail` field of `config/caelestia/rices/<name>.json`
 ## Build
 
 `default.nix` builds it against `pkgs.hyprland`, and `nixos/modules/desktop/caelestia.nix` installs it as `/etc/hypr/plugins/cursortrail.so`,
-loaded in `config/caelestia/hypr-user.lua`. Rebuild after a Hyprland update.
+loaded in `config/caelestia/hypr/plugins.lua`. Rebuild after a Hyprland update.

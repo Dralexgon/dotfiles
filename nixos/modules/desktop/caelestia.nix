@@ -13,7 +13,7 @@ let
   # Petals, blood drops or images thrown behind the mouse pointer (tools/hypr-cursorfx).
   cursorfx = import ../../../tools/hypr-cursorfx { inherit pkgs; };
   # Preferred overview, but it often lags behind Hyprland. A failed build leaves lib/ empty instead of
-  # failing the system build, and hypr-user.lua then falls back to hyprexpo. It is retried whenever
+  # failing the system build, and hypr/plugins.lua then falls back to hyprexpo. It is retried whenever
   # nixpkgs updates it (or Hyprland).
   # caelestia-cli only reads schemes from its own data dir, so our schemes (config/caelestia/schemes) are
   # copied into it. The package has its own patchPhase, which skips postPatch, hence appending to it.
@@ -56,7 +56,7 @@ let
 in
 # Caelestia shell, on Hyprland (desktop.enabled, see default.nix)
 lib.mkIf (lib.elem "caelestia" config.desktop.enabled) {
-  # Stable path for hl.plugin.load in config/caelestia/hypr-user.lua
+  # Stable path for hl.plugin.load in config/caelestia/hypr/plugins.lua
   environment.etc."hypr/plugins/cursortrail.so".source = "${cursortrail}/lib/libcursortrail.so";
   environment.etc."hypr/plugins/hyprexpo.so".source = "${hyprexpo}/lib/libhyprexpo.so";
   environment.etc."hypr/plugins/hyprliquid.so".source = "${hyprliquid}/lib/libhyprliquid.so";

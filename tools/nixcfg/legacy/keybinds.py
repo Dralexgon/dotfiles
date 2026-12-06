@@ -11,7 +11,7 @@ themselves, without running them:
 - the overrides of config/caelestia/hypr-vars.lua, applied on top (the way
   hyprland.lua merges them: a key replaces the default, "" removes the bind);
 - the user's own `hl.bind(key, action, { description = ... })` calls of
-  config/caelestia/hypr-user.lua.
+  config/caelestia/hypr-user.lua and config/caelestia/hypr/*.lua.
 
 The parser is a small Lua tokenizer: strings ("", '', [[ ]]), comments
 (-- and --[[ ]]) and nesting (brackets and function/do/then ... end) are
@@ -529,7 +529,7 @@ def caelestia_binds(defaults: dict, overrides: dict, vars_path: Path, binds_path
 
 
 def user_binds(path: Path) -> list[Bind]:
-    """The hl.bind calls of hypr-user.lua."""
+    """The hl.bind calls of one of the user's Lua files."""
     try:
         text = path.read_text()
     except OSError:
@@ -564,7 +564,9 @@ def load(dotfiles: Path) -> list[Bind]:
     defaults = read_vars(DEFAULT_VARS)
     overrides = read_vars(user_vars)
     binds = caelestia_binds(defaults, overrides, DEFAULT_VARS, DEFAULT_BINDS, user_vars)
-    binds += user_binds(dotfiles / "config/caelestia/hypr-user.lua")
+    caelestia = dotfiles / "config/caelestia"
+    for path in [caelestia / "hypr-user.lua", *sorted((caelestia / "hypr").glob("*.lua"))]:
+        binds += user_binds(path)
 
     # The same combo bound twice to the same action is harmless (Caelestia binds
     # SUPER + mouse:273 both literally and as kbResizeWindow): shown once

@@ -1,7 +1,7 @@
 # bat-swarm
 
 A cloud of bats flying across every screen: the transition of the **vampire** rice.
-`set_rice()` in `config/caelestia/hypr-user.lua` plays it while the colours and the wallpaper change. Try it with `bat-swarm`.
+`set_rice()` in `config/caelestia/hypr/rices.lua` plays it while the colours and the wallpaper change. Try it with `bat-swarm`.
 
 It is a Quickshell overlay: click-through (it never takes the keyboard or the mouse), and it quits by itself after about 4 seconds.
 Starting it again while bats are still flying replaces the swarm instead of adding a second one.
