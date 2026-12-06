@@ -18,28 +18,6 @@ let
   # TUI to toggle modules and packages (also in the app launcher)
   nixcfg = import ../tools/nixcfg { inherit pkgs; };
 
-  # Nova (voice AI companion, ~/dev/ai/nova) in the app launcher.
-  # Same as SUPER + A: toggles her if she runs, starts her otherwise.
-  nova = pkgs.makeDesktopItem {
-    name = "nova";
-    desktopName = "Nova";
-    genericName = "Voice AI companion";
-    comment = "Talk with Nova";
-    exec = "${pkgs.writeShellScript "nova-launch" ''
-      ${pkgs.curl}/bin/curl -sf -X POST http://127.0.0.1:8765/api/toggle \
-        || exec "$HOME/dev/ai/nova/run.sh"
-    ''}";
-    icon = "audio-input-microphone";
-    categories = [ "Utility" ];
-    keywords = [
-      "nova"
-      "ai"
-      "voice"
-      "assistant"
-      "claude"
-    ];
-  };
-
   # Voice changer (Applio, github:Dralexgon/nix-voice-changer) in the app launcher,
   # with a tray icon while it runs (tools/voice-changer-tray).
   voice-changer = import ../tools/voice-changer-tray { inherit pkgs; };
@@ -148,9 +126,6 @@ in
 
     # TUI to toggle modules and packages (also in the app launcher)
     nixcfg
-
-    # Nova (voice AI companion, ~/dev/ai/nova) in the app launcher
-    nova
 
     # Simple useful tools
     git

@@ -36,6 +36,7 @@
     inputs.voice-changer.nixosModules.default # Applio voice changer + virtual mic
     ./../../modules/dev/core.nix
     ./../../modules/nix.nix
+    ./../../modules/nova.nix
     ./../../modules/openrgb.nix
     # ./../../modules/nvidia-drivers.nix
     ./../../modules/passwordless-rebuild.nix
