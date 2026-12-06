@@ -1,9 +1,9 @@
 { config, lib, pkgs, username, ... }:
 
-# llama-swap (~/dev/ai/alex-inference, 127.0.0.1:8094: opencode's models and the image models) on the internet:
+# llama-swap (~/dev/ai/hearth-inference, 127.0.0.1:8094: opencode's models and the image models) on the internet:
 #   Tailscale Funnel :10000 -> nginx 127.0.0.1:8095 -> llama-swap 127.0.0.1:8094
 # The key lives in ~/dev/ai/llama-funnel (`./key.sh`, see its README), never in the Nix store.
-# nginx refuses anything without it, and llama-swap checks it again (its apiKeys in ~/dev/ai/alex-inference/module.nix).
+# nginx refuses anything without it, and llama-swap checks it again (its apiKeys in ~/dev/ai/hearth-inference/module.nix).
 # Turn off: comment this module out, rebuild, then `tailscale funnel --https=10000 off`.
 let
   keyDir = "/home/${username}/dev/ai/llama-funnel";

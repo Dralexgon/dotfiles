@@ -1,10 +1,10 @@
 # Local AI on this PC. Inference itself (llama-swap, the models, llama.cpp and sd.cpp) is
-# ~/dev/ai/alex-inference's module.nix, through the `alex-inference` flake input; this file adds the tools around it.
+# ~/dev/ai/hearth-inference's module.nix, through the `hearth-inference` flake input; this file adds the tools around it.
 { inputs, pkgs, ... }:
 
 {
   imports = [
-    "${inputs.alex-inference}/module.nix"
+    "${inputs.hearth-inference}/module.nix"
     ./epita/docker.nix # Open WebUI (~/dev/ai/open-webui)
   ];
 

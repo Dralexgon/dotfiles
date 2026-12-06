@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "alex-inference": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796598980,
-        "narHash": "sha256-2BfrYx7m02K5SUP1MlANdRj8XvUz5UrZxTrTWL9TFHc=",
-        "ref": "refs/heads/master",
-        "rev": "75c694dec2b4bb2dd21ea8ca5ca7aa4035b29d69",
-        "revCount": 17,
-        "type": "git",
-        "url": "file:///home/alex/dev/ai/alex-inference"
-      },
-      "original": {
-        "type": "git",
-        "url": "file:///home/alex/dev/ai/alex-inference"
-      }
-    },
     "caelestia-cli": {
       "inputs": {
         "caelestia-shell": "caelestia-shell",
@@ -161,6 +145,22 @@
         "owner": "hercules-ci",
         "repo": "gitignore.nix",
         "type": "github"
+      }
+    },
+    "hearth-inference": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796599263,
+        "narHash": "sha256-S5cZuOB6/uY5abebRDrKgYwCm/zxog7UjBHmn8mFlBI=",
+        "ref": "refs/heads/master",
+        "rev": "fa5e7ce1dcb155b99a2838c4138f392d3a96e325",
+        "revCount": 19,
+        "type": "git",
+        "url": "file:///home/alex/dev/ai/hearth-inference"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/alex/dev/ai/hearth-inference"
       }
     },
     "home-manager": {
@@ -423,9 +423,9 @@
     },
     "root": {
       "inputs": {
-        "alex-inference": "alex-inference",
         "caelestia-cli": "caelestia-cli",
         "caelestia-shell": "caelestia-shell_2",
+        "hearth-inference": "hearth-inference",
         "hyprliquid": "hyprliquid",
         "lanzaboote": "lanzaboote",
         "nixpkgs": "nixpkgs",

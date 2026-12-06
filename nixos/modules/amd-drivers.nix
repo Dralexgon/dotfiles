@@ -23,7 +23,7 @@
   services.lact.enable = true;
   hardware.amdgpu.overdrive.enable = true;
 
-  # ROCm: AMD's compute stack (CUDA equivalent). llama-cpp-rocm uses it (~/dev/ai/alex-inference).
+  # ROCm: AMD's compute stack (CUDA equivalent). llama-cpp-rocm uses it (~/dev/ai/hearth-inference).
   # Not setting nixpkgs.config.rocmSupport globally: it would rebuild half of
   # nixpkgs (PyTorch, Blender...) from source. Use per-package variants instead.
   users.users.${username}.extraGroups = [ "video" "render" ]; # access /dev/kfd and /dev/dri
