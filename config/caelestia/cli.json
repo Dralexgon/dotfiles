@@ -4,7 +4,7 @@
         "enableQt": true,
         "iconThemeLight": "Caelestia",
         "iconThemeDark": "Caelestia-dark",
-        "postHook": "~/.config/caelestia/apply-scheme.sh"
+        "postHook": "~/.config/caelestia/scripts/apply-scheme.sh"
     },
     "toggles": {
         "communication": {

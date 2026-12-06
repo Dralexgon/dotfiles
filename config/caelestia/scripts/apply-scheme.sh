@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-exec >>/tmp/apply-scheme.log 2>&1
+# Caelestia's scheme post-hook (cli.json): icon theme, GTK / Qt colour scheme, Nautilus restart.
+# Log in ~/.local/state/caelestia/apply-scheme.log, trimmed to its last 500 lines
+log="$HOME/.local/state/caelestia/apply-scheme.log"
+mkdir -p "${log%/*}"
+[ -f "$log" ] && tail -n 500 "$log" >"$log.tmp" && mv "$log.tmp" "$log"
+exec >>"$log" 2>&1
 echo "--- $(date) hook ran ---"
 
 scheme_out=$(caelestia scheme get 2>&1)
@@ -127,7 +132,7 @@ css_stamp="$HOME/.local/state/caelestia/gtk-css-sum"
 css_sum=$(cat ~/.config/gtk-4.0/gtk.css ~/.config/gtk-4.0/thunar.css 2>/dev/null | cksum)
 if [ "$css_sum" != "$(cat "$css_stamp" 2>/dev/null)" ]; then
     echo "$css_sum" >"$css_stamp"
-    python3 ~/.config/caelestia/restart-nautilus.py
+    python3 ~/.config/caelestia/scripts/restart-nautilus.py
 fi
 
 # Quickshell (launcher) and other Qt apps: qtengine reloads its config by itself, but its icon

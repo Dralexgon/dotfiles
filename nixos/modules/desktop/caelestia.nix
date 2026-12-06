@@ -117,7 +117,7 @@ lib.mkIf (lib.elem "caelestia" config.desktop.enabled) {
     (writers.writePython3Bin "caelestia-recolor-folders" {
       libraries = with python3Packages; [ pillow numpy ];
       flakeIgnore = [ "E203" "E501" "W503" ];
-    } (builtins.readFile ../../../config/caelestia/recolor-folders.py))
+    } (builtins.readFile ../../../config/caelestia/scripts/recolor-folders.py))
   ];
 
   # Adds the system profile to QT_PLUGIN_PATH so Qt apps (quickshell) can load qtengine.
