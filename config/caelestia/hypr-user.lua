@@ -9,7 +9,7 @@ hl.monitor({
 -- Overshoot curve ("easeOutBack"): goes past 1.0, then settles back
 hl.curve("windowPop", {
     type = "bezier",
-    points = {{0.34, 1.56}, {0.64, 1}}
+    points = { { 0.34, 1.56 }, { 0.64, 1 } }
 })
 
 hl.animation({
@@ -64,7 +64,7 @@ end
 
 hl.config({
     input = {
-        sensitivity = -0.1, -- -0.3, -- -0.1,
+        sensitivity = -0.3, -- -0.3, -- -0.1,
         kb_layout = "us,us,fr",
         kb_variant = ",intl,",
         kb_options = ""
@@ -78,7 +78,7 @@ hl.window_rule({
         class = "^(Albion-Online)$"
     },
     float = true,
-    size = {3840, 1620}
+    size = { 3840, 1620 }
 })
 
 -- nixcfg (kitty --class nixcfg) floats centered above windows, like Caelestia settings but a bit smaller
@@ -165,11 +165,14 @@ end, { description = "nixcfg (show / hide)" })
 
 -- Nova (voice AI companion, ~/dev/ai/nova): a Quickshell overlay driven by her own backend
 -- SUPER + A opens Nova, then switches her between full screen and the mini orb (top right)
-hl.bind("SUPER + A", hl.dsp.exec_cmd("sh -c 'curl -sf -X POST http://127.0.0.1:8765/api/toggle || exec ~/dev/ai/nova/run.sh'"), { description = "Nova (open / toggle)" })
+hl.bind("SUPER + A",
+    hl.dsp.exec_cmd("sh -c 'curl -sf -X POST http://127.0.0.1:8765/api/toggle || exec ~/dev/ai/nova/run.sh'"),
+    { description = "Nova (open / toggle)" })
 
 -- F8 talks to Nova from anywhere, like Space in her window: hold it and she sends when
 -- you let go, or tap it and she listens until the next press (the logic is in Nova.ptt())
-hl.bind("F8", hl.dsp.exec_cmd("curl -s -X POST http://127.0.0.1:8765/api/talk-down"), { description = "Talk to Nova (tap or hold)" })
+hl.bind("F8", hl.dsp.exec_cmd("curl -s -X POST http://127.0.0.1:8765/api/talk-down"),
+    { description = "Talk to Nova (tap or hold)" })
 hl.bind("F8", hl.dsp.exec_cmd("curl -s -X POST http://127.0.0.1:8765/api/talk-up"), { release = true })
 
 -- SUPER + SHIFT + Return opens kitty with the plain kitty.conf colours (SUPER + Return uses the Caelestia scheme)
@@ -179,7 +182,10 @@ hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("kitty"), { description = "Kit
 -- A shell stays open after Claude exits. SUPER + C is Caelestia's editor bind (VSCodium, hypr-vars.lua)
 -- Claude's colours (orange on warm dark) from config/kitty/claude.conf, on top of kitty.conf. Its own class
 -- keeps it out of the kitty rules (liquid glass) and lets the rule below make it fully opaque
-hl.bind("SUPER + ALT + C", hl.dsp.exec_cmd([[kitty --class claude --config ~/.config/kitty/kitty.conf --config ~/.config/kitty/claude.conf --directory ~/dotfiles bash -lc 'claude; exec bash']]), { description = "Claude Code" })
+hl.bind("SUPER + ALT + C",
+    hl.dsp.exec_cmd(
+        [[kitty --class claude --config ~/.config/kitty/kitty.conf --config ~/.config/kitty/claude.conf --directory ~/dotfiles bash -lc 'claude; exec bash']]),
+    { description = "Claude Code" })
 
 -- No transparency for the Claude window: overrides Caelestia's 0.95 opacity on every window (active / inactive)
 hl.window_rule({
@@ -371,6 +377,7 @@ local function json_decode(text)
         pos = pos + #num
         return tonumber(num)
     end
+
     return value()
 end
 
@@ -519,10 +526,10 @@ if hl.plugin.hyprliquid then
         match = {
             class = "^kitty$"
         },
-        no_blur = true, -- the glass refracts the sharp background (blur hides the effect)
-        ["hyprliquid:effect"] = "liquid_glass", -- or acrylic, acrylic_thin, mica, mica_alt, aero
+        no_blur = true,                                             -- the glass refracts the sharp background (blur hides the effect)
+        ["hyprliquid:effect"] = "liquid_glass",                     -- or acrylic, acrylic_thin, mica, mica_alt, aero
         ["hyprliquid:tint_color"] = "rgba(0x14, 0x0c, 0x1e, 0.45)", -- dark violet, keeps text readable
-        ["hyprliquid:highlight_style"] = 2, -- top-left and bottom-right edges
+        ["hyprliquid:highlight_style"] = 2,                         -- top-left and bottom-right edges
         ["hyprliquid:glass_dispersion"] = true
     })
 end
@@ -559,7 +566,7 @@ if hl.plugin.hyprexpo then
                 gap_size = 5,
                 bg_col = 0xff111111,
                 workspace_method = "center current", -- or "first 1"
-                skip_empty = 0 -- 1: only workspaces that exist
+                skip_empty = 0                       -- 1: only workspaces that exist
             }
         }
     })
