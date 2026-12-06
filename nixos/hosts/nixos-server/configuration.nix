@@ -115,12 +115,16 @@
   };
 
   # ~/start.sh: logs the boot date in ~/reboot.log, then starts the Minecraft server
+  # (~/Minecraft/MinecraftServerRose-1.21.4/start.sh). The scripts have no shebang,
+  # so they're run through bash, from ~ and with java on the PATH.
   systemd.services.alex-startup-script = {
     description = "Minecraft server startup script";
     after = [ "network.target" ];
     wantedBy = [ "multi-user.target" ];
+    path = [ pkgs.zulu21 pkgs.coreutils ];
     serviceConfig = {
-      ExecStart = "/home/${username}/start.sh";
+      ExecStart = "${pkgs.bash}/bin/bash /home/${username}/start.sh";
+      WorkingDirectory = "/home/${username}";
       Restart = "always";
       User = username;
     };
