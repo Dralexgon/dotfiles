@@ -1,5 +1,5 @@
 // Cherry blossom petals drifting over the login screen, the greeter twin of the Caelestia lock's
-// PetalField (config/caelestia/lock/PetalField.qml), without the shell's services.
+// PetalField (nixos/modules/desktop/caelestia/lock/PetalField.qml), without the shell's services.
 // - they fall slowly, blown by the same wind as windowfx's petals
 // - the mouse pointer pushes them away
 // - burst(): the login box bursts into petals that a gust blows away

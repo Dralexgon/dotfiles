@@ -22,22 +22,22 @@ let
       cp -r ${../../../config/caelestia/schemes}/. src/caelestia/data/schemes/
     '';
   });
-  # Petals lock screen (config/caelestia/lock), only active with the petals scheme: falling petals pushed
+  # Petals lock screen (caelestia/lock), only active with the petals scheme: falling petals pushed
   # by the mouse, a flower blooming behind the profile picture as you type (wilting on a wrong
   # password), blossom password dots, and a petal burst on unlock. The new QML files are copied in,
   # lock-petals.patch hooks them into Caelestia's lock. If upstream changes these files the patch
   # fails and so does the build, rather than shipping a broken lock screen.
   # launcher-icons-nocache.patch: launcher app icons skip the QML image cache, so an icon theme change
-  # (apply-scheme.sh) shows at once instead of after the cached icons expire.
+  # (config/caelestia/scripts/apply-scheme.sh) shows at once instead of after the cached icons expire.
   caelestia-shell = inputs.caelestia-shell.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [
-      ../../../config/caelestia/lock/lock-petals.patch
-      ../../../config/caelestia/launcher/launcher-icons-nocache.patch
+      ./caelestia/lock/lock-petals.patch
+      ./caelestia/launcher-icons-nocache.patch
     ];
     postPatch = (old.postPatch or "") + ''
-      cp ${../../../config/caelestia/lock/PetalShape.qml} modules/lock/PetalShape.qml
-      cp ${../../../config/caelestia/lock/PetalField.qml} modules/lock/PetalField.qml
-      cp ${../../../config/caelestia/lock/PetalBloom.qml} modules/lock/center/PetalBloom.qml
+      cp ${./caelestia/lock/PetalShape.qml} modules/lock/PetalShape.qml
+      cp ${./caelestia/lock/PetalField.qml} modules/lock/PetalField.qml
+      cp ${./caelestia/lock/PetalBloom.qml} modules/lock/center/PetalBloom.qml
     '';
   });
   hyprtasking = pkgs.hyprlandPlugins.hyprtasking.overrideAttrs {

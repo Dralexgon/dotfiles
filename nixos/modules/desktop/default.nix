@@ -41,7 +41,7 @@ let
     chmod -R u+w $t
     cp ${../../../themes/sddm/vampire.jpg} $t/predatoria/background.jpg
     cp ${../../../themes/sddm/petals.jpg} $t/petals/background.jpg
-    cp ${../../../config/caelestia/lock/PetalShape.qml} $t/petals/PetalShape.qml
+    cp ${./caelestia/lock/PetalShape.qml} $t/petals/PetalShape.qml
   '';
 in
 {

@@ -1,5 +1,5 @@
 // A flower behind the avatar that blooms as you type, the greeter twin of the Caelestia lock's
-// PetalBloom (config/caelestia/lock/PetalBloom.qml). Each character adds a petal (an inner ring of
+// PetalBloom (nixos/modules/desktop/caelestia/lock/PetalBloom.qml). Each character adds a petal (an inner ring of
 // 10, then an outer one of 10). While logging in the flower pulses; wilt() makes the petals wilt,
 // go grey and fall off (wrong password).
 pragma ComponentBehavior: Bound
