@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "alex-inference": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796598467,
+        "narHash": "sha256-KZcddg0JLADvFzisnR9TNEN9cqL94NYhp9AUHwr+0Vs=",
+        "ref": "refs/heads/master",
+        "rev": "ceaee68acf61842053f231d2ac18ca09b2c44550",
+        "revCount": 2,
+        "type": "git",
+        "url": "file:///home/alex/dev/ai/alex-inference"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/alex/dev/ai/alex-inference"
+      }
+    },
     "caelestia-cli": {
       "inputs": {
         "caelestia-shell": "caelestia-shell",
@@ -210,22 +226,6 @@
         "type": "github"
       }
     },
-    "llama": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796598123,
-        "narHash": "sha256-9ac3uu3SLaW9W0lHFF5SG6o94d2/4TxENQ7n882VApQ=",
-        "ref": "refs/heads/master",
-        "rev": "4c6072839f6b21a9864355b6db336203b4c06598",
-        "revCount": 1,
-        "type": "git",
-        "url": "file:///home/alex/dev/ai/llama"
-      },
-      "original": {
-        "type": "git",
-        "url": "file:///home/alex/dev/ai/llama"
-      }
-    },
     "m3shapes": {
       "inputs": {
         "nixpkgs": [
@@ -423,11 +423,11 @@
     },
     "root": {
       "inputs": {
+        "alex-inference": "alex-inference",
         "caelestia-cli": "caelestia-cli",
         "caelestia-shell": "caelestia-shell_2",
         "hyprliquid": "hyprliquid",
         "lanzaboote": "lanzaboote",
-        "llama": "llama",
         "nixpkgs": "nixpkgs",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixpkgs23": "nixpkgs23",

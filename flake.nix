@@ -76,11 +76,11 @@
       flake = false;
     };
 
-    # Local inference (llama-swap, its model list, llama.cpp / sd.cpp): ~/dev/ai/llama's
+    # Local inference (llama-swap, its model list, llama.cpp / sd.cpp): ~/dev/ai/alex-inference's
     # module.nix, imported by nixos/modules/llm.nix. Lazy like `private`: only hosts with
-    # llm.nix fetch it. After a commit there: nix flake update llama
-    llama = {
-      url = "git+file:///home/alex/dev/ai/llama";
+    # llm.nix fetch it. After a commit there: nix flake update alex-inference
+    alex-inference = {
+      url = "git+file:///home/alex/dev/ai/alex-inference";
       flake = false;
     };
 
