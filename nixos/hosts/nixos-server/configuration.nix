@@ -138,6 +138,7 @@
   environment.systemPackages = with pkgs; [
     vim
     git # pulls my websites (~/dev/..., ~/wholmund/...)
+    nodejs # npm for the sites the hub starts here (the Wholmund wiki's run.sh)
     wget
     tmux
     unzip
