@@ -123,7 +123,7 @@
     #   nixos-tower-RX9070XT       : main pc POWERFUL RX 9070 XT !!!
     #   nixos-tower-RX9070XT-4Tssd : main pc POWERFUL RX 9070 XT !!! (with a 4T SSD)
     #   nixos-gray-laptop          : work laptop, nixos-gray-laptop: 50 nuance...
-    #   nixos-server               : headless Minecraft server (standalone, no core.nix)
+    #   nixos-server               : headless, always on: Minecraft server, the portal's front (standalone, no core.nix)
     # Per-host extra modules go in hostModules below.
     nixosConfigurations =
       let
@@ -137,6 +137,7 @@
           # "nixos-tower-RX9070XT" = [ inputs.boot-animation.nixosModules.default ];
           "nixos-tower-RX9070XT" = [ "${inputs.private}/nixos" ];
           "nixos-tower-RX9070XT-4Tssd" = [ "${inputs.private}/nixos" ];
+          "nixos-server" = [ "${inputs.private}/nixos" ]; # the portal's front (always on)
         };
 
         # The host's main user: nixos/hosts/<name>/username (one line, written by

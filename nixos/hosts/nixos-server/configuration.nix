@@ -2,9 +2,10 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-# Headless Minecraft server, reached through a playit.gg tunnel.
+# Headless, always-on server: Minecraft (through a playit.gg tunnel) and the front of Alex's portal
+# (the private repo's portal.nix: hub + Funnel, the PC's sites through the ethernet cable).
 
-{ pkgs, config, inputs, username, ... }:
+{ pkgs, lib, config, inputs, username, ... }:
 
 {
   networking.hostName = "nixos-server";
@@ -39,7 +40,7 @@
     # ./../../modules/dev/core.nix
     # ./../../modules/nix.nix
     # ./../../modules/nova.nix
-    # ./../../modules/passwordless-rebuild.nix
+    ./../../modules/passwordless-rebuild.nix
     # ./../../modules/quality-of-life.nix
     # ./../../modules/quickshell.nix
     # ./../../modules/razer.nix
@@ -48,7 +49,7 @@
     # ./../../modules/secure-boot.nix
     ./../../modules/ssh.nix
     # ./../../modules/swap.nix
-    # ./../../modules/tailscale.nix
+    ./../../modules/tailscale.nix
     # ./../../modules/theme-catpuccin.nix
     # ./../../modules/troubleshooting.nix
     # ./../../modules/useful-apps.nix
@@ -62,8 +63,11 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
-  # Minecraft (SSH's port 22 is opened by ssh.nix)
-  networking.firewall.allowedTCPPorts = [ 25565 ];
+  # Minecraft. SSH only from the cable to the PC and the tailnet, not from the Wi-Fi (a shared
+  # network): mkForce drops the port 22 that ssh.nix opens everywhere.
+  networking.firewall.allowedTCPPorts = lib.mkForce [ 25565 ];
+  networking.firewall.interfaces."enp3s0".allowedTCPPorts = [ 22 ];
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 22 ];
 
   # Set your time zone.
   time.timeZone = "Europe/Paris";
@@ -133,6 +137,7 @@
   # Packages for this host only
   environment.systemPackages = with pkgs; [
     vim
+    git # pulls my websites (~/dev/..., ~/wholmund/...)
     wget
     tmux
     unzip
