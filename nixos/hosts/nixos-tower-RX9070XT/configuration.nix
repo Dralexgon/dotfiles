@@ -16,7 +16,8 @@
     ./../../core.nix
 
     # Modules: comment a line out to disable it (or use `nixcfg`)
-    # ./../../modules/amd-drivers.nix
+    # ./../../modules/gpu/amd.nix
+    # ./../../modules/gpu/nvidia.nix
     ./../../modules/auto-update.nix
     ./../../modules/boot-animation.nix
     ./../../modules/cursors.nix
@@ -35,7 +36,6 @@
     ./../../modules/dev/core.nix
     ./../../modules/nix.nix
     ./../../modules/nova.nix
-    # ./../../modules/nvidia-drivers.nix
     ./../../modules/passwordless-rebuild.nix
     # ./../../modules/quality-of-life.nix
     # ./../../modules/quickshell.nix

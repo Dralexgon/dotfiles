@@ -88,7 +88,7 @@ The rest are Caelestia's defaults, with my changes in `config/caelestia/hypr-var
 | `flake.nix` | Builds one NixOS config per folder in `nixos/hosts/` |
 | `nixos/core.nix` | Base config shared by every host |
 | `nixos/hosts/` | One folder per machine (`default` is a generic install) |
-| `nixos/modules/` | Optional modules: desktops, dev, gaming, drivers, ricing... |
+| `nixos/modules/` | Optional modules: desktops, dev, gaming, gpu drivers, ricing... |
 | `config/` | Dotfiles (kitty, fish, Caelestia, Neovim...) |
 | `tools/` | My own apps and Hyprland plugins, see below |
 | `themes/`, `icons/` | GRUB, Plymouth, SDDM and GTK themes |

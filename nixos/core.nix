@@ -135,6 +135,7 @@ in
     wget
     unzip
     xkill
+    nvtop # TUI that displays GPU usage (AMD, NVIDIA, Intel)
 
     # 2 discord clients for multiple accounts
     # discord

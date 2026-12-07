@@ -1,7 +1,7 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 
 {
-  # Open GL
+  # OpenGL / Vulkan
   hardware.graphics.enable = true;
 
   # Load nvidia driver for Xorg and Wayland
@@ -15,9 +15,4 @@
     # package = config.boot.kernelPackages.nvidiaPackages.vulkan_beta;
     package = config.boot.kernelPackages.nvidiaPackages.latest;
   };
-
-  environment.systemPackages = with pkgs; [
-    # TUI that displays GPU usage (Optional)
-    nvtopPackages.nvidia
-  ];
 }

@@ -27,6 +27,8 @@
     ./../../modules/fonts.nix
 
     ./../../modules/gaming/core.nix
+    # ./../../modules/gpu/amd.nix
+    # ./../../modules/gpu/nvidia.nix
 
     # ./../../modules/hyprland-utils.nix
     ./../../modules/latest-kernel.nix
@@ -34,7 +36,6 @@
     ./../../modules/dev/core.nix
     # ./../../modules/nix.nix
     # ./../../modules/nova.nix
-    # ./../../modules/nvidia-drivers.nix
     # ./../../modules/passwordless-rebuild.nix
     # ./../../modules/quality-of-life.nix
     # ./../../modules/quickshell.nix

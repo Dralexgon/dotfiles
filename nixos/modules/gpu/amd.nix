@@ -39,7 +39,6 @@
     [ "L+ /opt/rocm - - - - ${rocmEnv}" ];
 
   environment.systemPackages = with pkgs; [
-    nvtopPackages.amd # TUI that displays GPU usage
     rocmPackages.rocminfo # list ROCm agents (should show gfx1201)
     rocmPackages.rocm-smi # GPU stats / clocks from ROCm
     rocmPackages.amdsmi # amd-smi, the newer replacement of rocm-smi

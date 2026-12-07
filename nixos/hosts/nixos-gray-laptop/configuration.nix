@@ -34,7 +34,6 @@
     ./../../modules/dev/core.nix
     ./../../modules/nix.nix
     # ./../../modules/nova.nix
-    # ./../../modules/nvidia-drivers.nix
     ./../../modules/passwordless-rebuild.nix
     # ./../../modules/quality-of-life.nix
     # ./../../modules/quickshell.nix
@@ -50,7 +49,8 @@
     # ./../../modules/vm.nix
     # ./../../modules/windows.nix
     ./../../modules/browsers.nix
-    # ./../../modules/amd-drivers.nix
+    # ./../../modules/gpu/amd.nix
+    # ./../../modules/gpu/nvidia.nix
   ];
 
   # Desktops: all selectable on the login screen (or use `nixcfg`).
