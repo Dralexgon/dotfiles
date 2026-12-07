@@ -1,8 +1,8 @@
 { pkgs, ... }:
 
 let
-  # Horizon (Minecraft Java rewritten in Rust): the prebuilt launcher from the GitHub releases,
-  # run in an FHS environment like upstream's flake package (github:horizon-rust/horizon,
+  # Horizon (Minecraft Java rewritten in Rust): the prebuilt launcher from dl.playhorizon.dev,
+  # run in an FHS environment like upstream's flake package (gitlab:horizon-rust/horizon,
   # flake.nix), since it builds native mods itself with Cargo. Upstream's package compiles from
   # the ~900 MB repo, and only release builds have the Microsoft sign-in (HORIZON_MSA_CLIENT_ID);
   # the release tarball is a 34 MB download. Self-update is off: Nix picks the version, from
@@ -12,8 +12,7 @@ let
     pname = "horizon-launcher-unwrapped";
     inherit (horizon-release) version;
     src = pkgs.fetchurl {
-      url = "https://github.com/horizon-rust/horizon/releases/download/launcher@${horizon-release.version}/horizon-launcher-linux-x86_64.tar.gz";
-      inherit (horizon-release) hash;
+      inherit (horizon-release) url hash;
     };
     sourceRoot = ".";
     installPhase = "install -Dm755 horizon-launcher $out/bin/horizon-launcher";
@@ -87,11 +86,7 @@ in
     libglvnd # For minecraft forge
 
     # Horizon launcher with its native-mod build environment (see the let block).
-    # Off since 2026-11-25: github.com/horizon-rust/horizon (and horizon-mods) returns 404,
-    # so the release tarball can't be downloaded. Reason unconfirmed (an automated flag under
-    # appeal, per the project; not a DMCA). Uncomment once the repo is back, then run
-    # update-horizon-launcher.sh.
-    # horizon-launcher
+    horizon-launcher
   ];
 
   # Minecraft server module
