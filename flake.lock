@@ -150,11 +150,11 @@
     "hearth-inference": {
       "flake": false,
       "locked": {
-        "lastModified": 1796600956,
-        "narHash": "sha256-aBsdJtynr1nUtKfdLNqVAi16AOaf83tRTheZbVHDQnM=",
+        "lastModified": 1796692205,
+        "narHash": "sha256-u7LP2rojhrgRTAumOIjRqzoqtS1n7aGHJltJ78flzE4=",
         "ref": "refs/heads/master",
-        "rev": "d72d15518742f82490af45a6f476f662b6746afb",
-        "revCount": 24,
+        "rev": "c163268f2568cf496e550a6ca7dcc9352b36ca45",
+        "revCount": 29,
         "type": "git",
         "url": "file:///home/alex/dev/ai/hearth-inference"
       },
