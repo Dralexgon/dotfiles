@@ -50,7 +50,7 @@ fn main() {
         println!("nixcfg [--foreground]: toggle the modules and packages of the NixOS hosts in ~/dotfiles");
         println!("  --foreground  run in this terminal, without the background tmux session");
         println!("  --dump        print what nixcfg reads and every edit it can make, as JSON");
-        println!("  --run LABEL -- CMD...  run CMD in nixcfg's window (its tmux session), mirror its output");
+        println!("  --run LABEL -- CMD...  run CMD in nixcfg's tmux session, without showing it, mirror its output");
         println!("                here and exit with its code: lets scripts and agents show their builds");
         return;
     }

@@ -246,9 +246,9 @@ while an update or rebuild runs).
 - `nixcfg --foreground` runs it in the current terminal, without tmux.
 - `tmux -L nixcfg kill-server` stops a nixcfg left in the background.
 - `nixcfg --run LABEL -- CMD...` runs a command started from outside (a script, a
-  coding agent) as a new window of that session, on top of the TUI, and shows
-  nixcfg's window; its output is also copied to the caller, which exits with
-  the command's code. Stopping the caller doesn't stop the command: close it
+  coding agent) as a new window of that session, on top of the TUI, without
+  showing nixcfg's window (open it to watch); its output is also copied to
+  the caller, which exits with the command's code. Stopping the caller doesn't stop the command: close it
   with `tmux -L nixcfg kill-window -t nixcfg:LABEL`.
 
 ### Startup speed

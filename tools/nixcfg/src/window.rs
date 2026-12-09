@@ -188,9 +188,8 @@ pub fn run_job(label: &str, cmd: &[String]) -> i32 {
         eprintln!("nixcfg --run: could not open the job window");
         return 1;
     }
-    if in_hyprland() {
-        show();
-    }
+    // The window is not shown: the job stays in the background (open nixcfg,
+    // SUPER + I or the tray icon, to watch it).
     // Follow the log until the job writes its exit code.
     use std::io::{Read, Seek, SeekFrom, Write};
     let mut out = std::io::stdout();
