@@ -53,13 +53,13 @@ in
     "rd.udev.log_level=3"
     "systemd.show_status=auto"
     "rd.systemd.show_status=auto"
-  ] ++ lib.optionals (!nvidia) [
     # Plymouth ignores simpledrm (the firmware framebuffer, up at ~0.8 s) until DeviceTimeout and
     # waits for the real driver instead: amdgpu only shows up ~4 s in, so the start of the
-    # animation was a black screen. Draw on simpledrm right away, it hands over to amdgpu later.
+    # animation was a black screen. Draw on simpledrm right away, it hands over to the GPU driver
+    # (amdgpu / nvidia_drm) once that loads.
     "plymouth.use-simpledrm"
   ] ++ lib.optionals nvidia [
-    # Give plymouth a real NVIDIA framebuffer instead of simpledrm.
+    # Give plymouth a real NVIDIA framebuffer to hand over to.
     "nvidia_drm.modeset=1"
     "nvidia_drm.fbdev=1"
   ];
