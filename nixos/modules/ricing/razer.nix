@@ -1,7 +1,7 @@
 { pkgs, lib, username, ... }:
 
 let
-  rgbfx = import ../../tools/rgbfx { inherit pkgs; };
+  rgbfx = import ../../../tools/rgbfx { inherit pkgs; };
 in
 {
   environment.systemPackages = with pkgs; [

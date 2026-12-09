@@ -5,7 +5,7 @@
 {
   imports = [
     "${inputs.hearth-inference}/module.nix"
-    ./epita/docker.nix # Open WebUI (~/dev/ai/open-webui)
+    ../school/docker.nix # Open WebUI (~/dev/ai/open-webui)
   ];
 
   # Ollama, kept here in case I want it back:

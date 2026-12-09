@@ -77,7 +77,7 @@
     };
 
     # Local inference (llama-swap, its model list, llama.cpp / sd.cpp): ~/dev/ai/hearth-inference's
-    # module.nix, imported by nixos/modules/llm.nix. Lazy like `private`: only hosts with
+    # module.nix, imported by nixos/modules/personal/llm.nix. Lazy like `private`: only hosts with
     # llm.nix fetch it. After a commit there: nix flake update hearth-inference
     hearth-inference = {
       url = "git+file:///home/alex/dev/ai/hearth-inference";

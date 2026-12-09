@@ -83,7 +83,7 @@ class Keyboard:
             except PermissionError:
                 if not warned:
                     log.warning("can't read the Razer /dev/input devices: are you in the "
-                                "openrazer group (razer.nix)?")
+                                "openrazer group (ricing/razer.nix)?")
                     warned = True
                 time.sleep(10)
                 continue

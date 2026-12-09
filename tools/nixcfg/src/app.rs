@@ -1347,7 +1347,7 @@ impl App {
             Action::NewModule => {
                 self.modal = Some(Modal::Prompt {
                     title: "New module name".into(),
-                    input: Input::new("e.g. music or epita/rust"),
+                    input: Input::new("e.g. music or school/rust"),
                     allow_empty: false,
                     purpose: PromptFor::NewModule,
                 })

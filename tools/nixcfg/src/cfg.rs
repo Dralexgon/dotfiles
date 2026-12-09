@@ -25,7 +25,7 @@ pub static HOSTS_DIR: LazyLock<PathBuf> = LazyLock::new(|| DOTFILES.join("nixos/
 pub static MODULES_DIR: LazyLock<PathBuf> = LazyLock::new(|| DOTFILES.join("nixos/modules"));
 
 /// A module is any .nix file under nixos/modules, named by its path without
-/// .nix ("gnome", "epita/core", "epita/c").
+/// .nix ("gnome", "school/core", "school/c").
 pub static MODULE_NAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$").unwrap());
 
@@ -132,7 +132,7 @@ pub fn folder_core(folder: &str) -> Option<String> {
     module_path(&core).exists().then_some(core)
 }
 
-/// The core of the group a submodule is in ("epita/c" -> "epita/core").
+/// The core of the group a submodule is in ("school/c" -> "school/core").
 pub fn group_core(name: &str) -> Option<String> {
     let (folder, _) = name.rsplit_once('/')?;
     folder_core(folder).filter(|core| core != name)

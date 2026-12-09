@@ -24,7 +24,7 @@ imports = [
 
   # Modules: comment a line out to disable it (or use `nixcfg`)
   ./../../modules/boot-animation.nix
-  ./../../modules/epita/core.nix
+  ./../../modules/school/core.nix
   ./../../modules/flatpak.nix
   # ./../../modules/jetbrains.nix
 ];
@@ -37,17 +37,17 @@ environment.systemPackages = with pkgs; [
 ```
 
 - Every `.nix` file in `nixos/modules/` is a module, subfolders included
-  (`flatpak.nix` → `flatpak`, `epita/c.nix` → `epita/c`). A module with no
+  (`flatpak.nix` → `flatpak`, `school/c.nix` → `school/c`). A module with no
   line is off; nixcfg adds its line when you turn it on.
 - The host's own packages are a normal `environment.systemPackages` list,
   edited like the ones in modules (see [Editing modules safely](#editing-modules-safely)).
 
-**Groups**: a folder with a `core.nix` (like `epita/` or `gaming/`) is a
-group. Hosts import its core (`epita/core`, shown as `epita`), and the core
+**Groups**: a folder with a `core.nix` (like `school/` or `gaming/`) is a
+group. Hosts import its core (`school/core`, shown as `school`), and the core
 imports its submodules, the same way:
 
 ```nix
-# nixos/modules/epita/core.nix
+# nixos/modules/school/core.nix
 imports = [
   ./c.nix
   ./criterion.nix
@@ -89,7 +89,7 @@ Three columns, like a file manager:
 
 ```
  Modules            │ gaming.nix  2/7          │ gaming.nix
- ● epita  4/10 ▸    │ ○ steam  # Steam is al…  │ 17   environment.systemPackages = with pkgs; [
+ ● school 4/10 ▸    │ ○ steam  # Steam is al…  │ 17   environment.systemPackages = with pkgs; [
  ● gaming           │ ● adwsteamgtk            │ 18     # steam # Steam is already installed…
  ● gnome            │ ● protonplus             │ 19     adwsteamgtk
  ○ jetbrains        │ ○ lutris                 │ 24     # lutris
@@ -101,7 +101,7 @@ Three columns, like a file manager:
   module's, for every host. For per-host control, move a block of it into a
   module (like `useful-apps.nix`). The second row, `configuration`, is the
   host's own `nixos/hosts/<host>/configuration.nix`: always on too, so you
-  can browse it, edit it with `e` and toggle its packages. A group (`epita 4/10 ▸`)
+  can browse it, edit it with `e` and toggle its packages. A group (`school 4/10 ▸`)
   opens with `→` to show its submodules.
 - **Packages** of the highlighted module (middle): `→` enters this column,
   `←` goes back. `●` means the line is active, `○` that it is commented out.
@@ -281,7 +281,7 @@ If it still feels slow, what is left:
 - **Deleting** a module removes its file (and its folder once empty) and
   disables it on every host. If another module still mentions the file, the
   confirmation warns you.
-- The **Modules** tab shows groups as a tree (`epita 4/10` = 4 of its 10
+- The **Modules** tab shows groups as a tree (`school 4/10` = 4 of its 10
   submodules on), which other hosts enable each module, and marks
   modules imported by the host whose file doesn't exist as *missing file*.
 - The **`default`** host imports `/etc/nixos/hardware-configuration.nix`, so

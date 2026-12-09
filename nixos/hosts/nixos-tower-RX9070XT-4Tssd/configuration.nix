@@ -22,7 +22,7 @@
     ./../../modules/boot-animation.nix
     ./../../modules/cursors.nix
 
-    # ./../../modules/epita/core.nix
+    # ./../../modules/school/core.nix
 
     ./../../modules/file-transfer.nix
     ./../../modules/flatpak.nix
@@ -32,19 +32,13 @@
 
     ./../../modules/hyprland-utils.nix
     ./../../modules/latest-kernel.nix
-    ./../../modules/llm.nix
-    ./../../modules/llm-funnel.nix
-    inputs.voice-changer.nixosModules.default # Applio voice changer + virtual mic
+    ./../../modules/personal/core.nix
     ./../../modules/dev/core.nix
     ./../../modules/nix.nix
-    ./../../modules/nova.nix
-    ./../../modules/openrgb.nix
     ./../../modules/passwordless-rebuild.nix
     # ./../../modules/quality-of-life.nix
     ./../../modules/quickshell.nix
-    ./../../modules/razer.nix
-    ./../../modules/ricing.nix
-    ./../../modules/ricing-tools.nix
+    ./../../modules/ricing/core.nix
     ./../../modules/secure-boot.nix
     # ./../../modules/ssh.nix
     ./../../modules/swap.nix
@@ -90,9 +84,6 @@
     pciutils
     gparted
   ];
-
-  # Virtual mic "Voice Changer Mic" + `applio` launcher (github:Dralexgon/nix-voice-changer)
-  programs.voice-changer.enable = true;
 
   # NixOS release this host was installed with: keep it, even after upgrades
   # (read `man configuration.nix` before changing it).

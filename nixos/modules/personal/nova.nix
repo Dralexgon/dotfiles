@@ -2,7 +2,7 @@
 
 # Nova (voice AI companion, ~/dev/ai/nova) in the app launcher.
 # Same as SUPER + A: toggles her if she runs, starts her otherwise.
-# Her models go through llama-swap, so this needs llm.nix too.
+# Her models go through llama-swap, so this needs llm.nix too (same group).
 let
   nova = pkgs.makeDesktopItem {
     name = "nova";

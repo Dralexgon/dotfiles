@@ -437,7 +437,7 @@ backup_and_link() {
 }
 
 # Modules are all the .nix files under nixos/modules, subfolders included
-# (e.g. epita/c.nix), as paths relative to nixos/modules.
+# (e.g. school/c.nix), as paths relative to nixos/modules.
 # Modules not shown in the module list: they get their own question with a
 # warning (see ask_risky_modules).
 RISKY_MODULES=("passwordless-rebuild.nix")
@@ -600,7 +600,7 @@ detect_state_version() {
 	STATE_VERSION="$ANSWER"
 }
 
-# The file under nixos/ that installs a tool (e.g. modules/razer.nix), if any.
+# The file under nixos/ that installs a tool (e.g. modules/ricing/razer.nix), if any.
 tool_provider() {
 	grep -rlF --include='*.nix' -- "tools/$1 " "$DOTFILES_DIR/nixos" \
 		| head -n1 | sed "s#^$DOTFILES_DIR/nixos/##"
@@ -614,7 +614,13 @@ tool_installed() {
 		(( DESKTOP_CHECKED[i] )) && [[ "modules/desktop/${DESKTOP_OPTIONS[$i]}.nix" == "$provider" ]] && return 0
 	done
 	for i in "${!MODULE_OPTIONS[@]}"; do
-		(( MODULE_CHECKED[i] )) && [[ "modules/${MODULE_OPTIONS[$i]}.nix" == "$provider" ]] && return 0
+		(( MODULE_CHECKED[i] )) || continue
+		[[ "modules/${MODULE_OPTIONS[$i]}.nix" == "$provider" ]] && return 0
+		# A group's submodule: installed when the group is on and its core imports it
+		if [[ "${MODULE_OPTIONS[$i]}" == */core && "$provider" == "modules/${MODULE_OPTIONS[$i]%/core}/"* ]] \
+			&& grep -qE "^[[:space:]]*\./${provider##*/}([[:space:]]|$)" "$MODULES_DIR/${MODULE_OPTIONS[$i]}.nix"; then
+			return 0
+		fi
 	done
 	return 1
 }

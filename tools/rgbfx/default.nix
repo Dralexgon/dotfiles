@@ -38,7 +38,7 @@ pkgs.stdenvNoCC.mkDerivation {
   '';
   # pw-record captures audio for the visualisers, wpctl reads the mic mute,
   # gpu-screen-recorder + ffmpeg capture the screen for the screen mirror
-  # (gsr finds its KMS helper in /run/wrappers, see razer.nix).
+  # (gsr finds its KMS helper in /run/wrappers, see nixos/modules/ricing/razer.nix).
   preFixup = ''
     gappsWrapperArgs+=(--prefix PATH : ${pkgs.lib.makeBinPath (with pkgs; [
       pipewire wireplumber systemd gpu-screen-recorder ffmpeg-headless

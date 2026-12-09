@@ -26,7 +26,7 @@
     # ./../../modules/boot-animation.nix
     # ./../../modules/cursors.nix
 
-    # ./../../modules/epita/core.nix
+    # ./../../modules/school/core.nix
 
     # ./../../modules/file-transfer.nix
     # ./../../modules/flatpak.nix
@@ -36,16 +36,13 @@
 
     # ./../../modules/hyprland-utils.nix
     # ./../../modules/latest-kernel.nix
-    # ./../../modules/llm.nix
+    # ./../../modules/personal/core.nix
     # ./../../modules/dev/core.nix
     # ./../../modules/nix.nix
-    # ./../../modules/nova.nix
     ./../../modules/passwordless-rebuild.nix
     # ./../../modules/quality-of-life.nix
     # ./../../modules/quickshell.nix
-    # ./../../modules/razer.nix
-    # ./../../modules/ricing.nix
-    # ./../../modules/ricing-tools.nix
+    # ./../../modules/ricing/core.nix
     # ./../../modules/secure-boot.nix
     ./../../modules/ssh.nix
     # ./../../modules/swap.nix

@@ -11,7 +11,7 @@
 //!
 //!   ./../../modules/flatpak.nix           <- enabled
 //!   # ./../../modules/jetbrains.nix       <- disabled
-//!   ./../../modules/epita/core.nix        <- the epita group
+//!   ./../../modules/school/core.nix       <- the school group
 //! ];
 //! ```
 //!

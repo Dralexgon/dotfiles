@@ -109,7 +109,7 @@ pulses the keyboard twice. It's meant for scripts and hooks (see below).
 The fans (every OpenRGB device that isn't a keyboard: here the B550M's ARGB
 headers and its single-LED headers) show the **same effect** as the keyboard,
 through the OpenRGB SDK server (`services.hardware.openrgb`, in
-[`nixos/modules/openrgb.nix`](../../nixos/modules/openrgb.nix)), in Direct mode.
+[`nixos/modules/ricing/openrgb.nix`](../../nixos/modules/ricing/openrgb.nix)), in Direct mode.
 
 - Each LED strip is laid along the width of the keyboard: LED *i* of *n* takes
   the colour of column *i / n*, so waves and gradients run along the fans. A
@@ -253,8 +253,8 @@ to primary, their hue is pushed away a bit so gradients stay visible.
 
 ## Setup
 
-All of it is in [`nixos/modules/razer.nix`](../../nixos/modules/razer.nix)
-(the `razer` module):
+All of it is in [`nixos/modules/ricing/razer.nix`](../../nixos/modules/ricing/razer.nix)
+(the `ricing/razer` module, in the `ricing` group):
 
 - installs `rgbfx` (with its app launcher entry);
 - runs `rgbfx daemon` as the `rgbfx` systemd **user** service, started
@@ -321,6 +321,6 @@ first (`systemctl --user stop rgbfx`).
   is ignored on purpose.
 - **Screen mirror stays dark**: it needs Hyprland (to know the focused
   monitor) and gpu-screen-recorder's KMS helper with its capability
-  (`programs.gpu-screen-recorder.enable` in `razer.nix`, check
+  (`programs.gpu-screen-recorder.enable` in `ricing/razer.nix`, check
   `ls /run/wrappers/bin/gsr-kms-server`). The journal shows why a capture
   stopped.
