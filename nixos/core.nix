@@ -187,14 +187,14 @@ in
   time.timeZone = "Europe/Paris";
   i18n.defaultLocale = "en_US.UTF-8";
   i18n.extraLocaleSettings = {
-    LC_ADDRESS = "en_US.UTF-8";
-    LC_IDENTIFICATION = "en_US.UTF-8";
+    LC_ADDRESS = "fr_FR.UTF-8";
+    LC_IDENTIFICATION = "fr_FR.UTF-8";
     LC_MEASUREMENT = "fr_FR.UTF-8";
-    LC_MONETARY = "en_US.UTF-8";
-    LC_NAME = "en_US.UTF-8";
-    LC_NUMERIC = "en_US.UTF-8";
-    LC_PAPER = "en_US.UTF-8";
-    LC_TELEPHONE = "en_US.UTF-8";
+    LC_MONETARY = "fr_FR.UTF-8";
+    LC_NAME = "fr_FR.UTF-8";
+    LC_NUMERIC = "fr_FR.UTF-8";
+    LC_PAPER = "fr_FR.UTF-8";
+    LC_TELEPHONE = "fr_FR.UTF-8";
     LC_TIME = "fr_FR.UTF-8";
   };
 
@@ -209,9 +209,13 @@ in
     pkgs.brgenml1cupswrapper
   ];
 
-  # OneDrive sync (abraunegg client). First login: run `onedrive` once.
-  # Choose folders in ~/.config/onedrive/sync_list
-  services.onedrive.enable = false;
+  # OneDrive sync (abraunegg client), user service onedrive@onedrive syncing to ~/OneDrive.
+  # First login: `onedrive --reauth`. Everything is synced, so there is no
+  # ~/.config/onedrive/sync_list (`/*` is refused: sync all = no file). To only
+  # sync some folders, list them there (`/Documents`, `!/Captures`...: keep it
+  # in ~/dotfiles-private, folder names can be personal), then run
+  # `onedrive --sync --resync` once and restart onedrive@onedrive.
+  services.onedrive.enable = true;
 
   # Enable sound with pipewire.
   services.pulseaudio.enable = false; # hardware.pulseaudio.enable = false; # old versions
