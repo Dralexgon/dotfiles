@@ -7,6 +7,7 @@
 #
 # Imported by core.nix, so every host has these options. Each desktop is a file of
 # this folder wrapped in `lib.mkIf (lib.elem "<name>" config.desktop.enabled)`.
+# The Hyprland compositor, shared by caelestia and hyprland, is in hyprland/compositor.nix.
 # To add one: create <name>.nix like the others and add its session below.
 # nixcfg shows them as the "desktop" group and edits the host's desktop.enabled.
 
@@ -17,9 +18,9 @@ let
   # Desktop -> its session name on the login screen
   # (ls /run/current-system/sw/share/{wayland-,x}sessions)
   sessions = {
-    caelestia = "hyprland-uwsm"; # the Caelestia shell runs on Hyprland
+    caelestia = "hyprland-uwsm"; # the Caelestia shell runs on Hyprland (~/.config/hypr)
     gnome = "gnome";
-    hyprland = "hyprland-uwsm";
+    hyprland = "hyprland-plain-uwsm"; # plain Hyprland (~/.config/hypr-plain), see hyprland.nix
     kde = "plasma";
     wayfire = "wayfire";
   };
@@ -45,7 +46,7 @@ let
   '';
 in
 {
-  imports = map (name: ./. + "/${name}.nix") names;
+  imports = [ ./hyprland/compositor.nix ] ++ map (name: ./. + "/${name}.nix") names;
 
   options.desktop = {
     enabled = lib.mkOption {

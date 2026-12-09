@@ -135,6 +135,10 @@ in
     unzip
     xkill
     nvtop # TUI that displays GPU usage (AMD, NVIDIA, Intel)
+    yazi # File manager in the terminal
+    bat # cat with syntax highlighting
+    fzf # Fuzzy finder
+    zenity # GTK dialogs from scripts (e.g. a folder picker)
 
     # 2 discord clients for multiple accounts
     # discord

@@ -1,0 +1,64 @@
+// Bar of the plain Hyprland desktop (started by ../hyprland.lua)
+{
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "modules-left": ["custom/menu", "hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right": ["tray", "hyprland/language", "pulseaudio", "cpu", "memory", "battery", "custom/notification", "custom/exit"],
+
+    "custom/menu": {
+        "format": "",
+        "on-click": "pkill rofi || rofi -show drun -show-icons",
+        "tooltip": false
+    },
+    "hyprland/workspaces": {
+        "on-click": "activate",
+        "sort-by-number": true
+    },
+    "hyprland/window": {
+        "max-length": 40,
+        "separate-outputs": true
+    },
+    "clock": {
+        "format": "{:%H:%M}",
+        "tooltip-format": "<big>{:%A %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>"
+    },
+    "hyprland/language": {
+        "format": "{short} {variant}"
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟",
+        "format-icons": { "default": ["", "", ""] },
+        "on-click": "pavucontrol"
+    },
+    "cpu": { "format": " {usage}%", "interval": 5 },
+    "memory": { "format": " {}%", "interval": 5 },
+    "battery": {
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"],
+        "states": { "warning": 30, "critical": 15 }
+    },
+    "custom/notification": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "escape": true,
+        "format": "{icon}",
+        "format-icons": {
+            "none": "", "notification": "",
+            "dnd-none": "", "dnd-notification": "",
+            "inhibited-none": "", "inhibited-notification": "",
+            "dnd-inhibited-none": "", "dnd-inhibited-notification": ""
+        },
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "tooltip": false
+    },
+    "custom/exit": {
+        "format": "",
+        "on-click": "wlogout",
+        "tooltip": false
+    }
+}

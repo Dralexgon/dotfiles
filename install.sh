@@ -703,7 +703,7 @@ $(module_imports)
   ];
 
   # Desktops: all selectable on the login screen (or use \`nixcfg\`).
-  # caelestia also turns hyprland on. See nixos/modules/desktop/default.nix
+  # hyprland is plain Hyprland, caelestia runs on it too. See nixos/modules/desktop/default.nix
   desktop.enabled = [
 $(desktop_lines)
   ];

@@ -1,0 +1,31 @@
+/* Bar of the plain Hyprland desktop */
+* {
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 14px;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar {
+    background: rgba(20, 20, 24, 0.75);
+    color: #e6e6e6;
+}
+
+#workspaces button {
+    padding: 0 8px;
+    color: #a0a0a0;
+    border-radius: 8px;
+}
+
+#workspaces button.active {
+    color: #ffffff;
+    background: linear-gradient(45deg, rgba(51, 204, 255, 0.5), rgba(0, 255, 153, 0.5));
+}
+
+#custom-menu, #window, #clock, #tray, #language, #pulseaudio, #cpu, #memory,
+#battery, #custom-notification, #custom-exit {
+    padding: 0 10px;
+}
+
+#battery.warning { color: #ffb347; }
+#battery.critical { color: #ff5555; }

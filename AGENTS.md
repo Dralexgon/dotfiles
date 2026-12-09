@@ -11,6 +11,7 @@ Who I am and how to address me: `~/AGENTS.md`.
 - `nixos/modules/`: optional modules (`desktop/`, `dev/`, `gaming/`, `school/`, `ricing/`, `personal/` are groups; `personal/` holds what only makes sense on my own machines: llm, llm-funnel, nova, voice-changer).
 - `nixos/home/`: user config (nvf Neovim).
 - `config/`: dotfiles, symlinked into `$HOME` by `install.sh` (`bash` -> `~/.bashrc`, `ssh` -> `~/.ssh/config`, `clang-format` -> `~/.clang-format`, the rest -> `~/.config/<name>`).
+- `config/hypr-plain/`: the plain Hyprland desktop (`desktop.enabled` `"hyprland"`, no Caelestia: waybar, rofi, swaync, hyprpaper, hyprlock), started by its own login session with `--config ~/.config/hypr-plain/hyprland.lua`. The compositor itself, shared with caelestia, is `nixos/modules/desktop/hyprland/compositor.nix`.
 - `config/caelestia/`: the Caelestia + Hyprland setup. Its `README.md` lists every file. `hypr-user.lua` only `require`s the modules of `hypr/`: `general`, `rules`, `binds`, `plugins` and `rices` (the **Rices**: `set_rice`). `hypr-vars.lua` overrides Caelestia's `kb*` variables. `schemes/` holds the fixed colour schemes, `scripts/` the scheme post-hook (`apply-scheme.sh`) and its helpers. The shell patches (petals lock screen, launcher icons) are in `nixos/modules/desktop/caelestia/`.
 - `tools/`: my own programs and Hyprland plugins (each has a `default.nix`, most have a README).
 - `themes/`, `icons/`: GRUB / Plymouth / SDDM / GTK themes and assets.

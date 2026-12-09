@@ -28,7 +28,6 @@
 
     ./../../modules/gaming/core.nix
 
-    # ./../../modules/hyprland-utils.nix
     # ./../../modules/latest-kernel.nix
     # ./../../modules/personal/core.nix
     ./../../modules/dev/core.nix
@@ -50,7 +49,7 @@
   ];
 
   # Desktops: all selectable on the login screen (or use `nixcfg`).
-  # caelestia also turns hyprland on. See nixos/modules/desktop/default.nix
+  # hyprland is plain Hyprland, caelestia runs on it too. See nixos/modules/desktop/default.nix
   desktop.enabled = [
     "caelestia"
     "gnome"

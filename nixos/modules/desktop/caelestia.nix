@@ -99,6 +99,7 @@ lib.mkIf (lib.elem "caelestia" config.desktop.enabled) {
     qtengine # Qt platform theme set by the caelestia Hyprland env (QT_QPA_PLATFORMTHEME=qtengine)
     darkly # Qt style used by ~/.config/qtengine/config.json
     gpu-screen-recorder
+    nautilus # File manager (fileExplorer in config/caelestia/hypr-vars.lua)
     spicetify-cli
 
     # SUPER + /: every Hyprland shortcut on a drawing of the keyboard (tools/keybinds-viewer)

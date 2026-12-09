@@ -34,7 +34,6 @@
 
     # ./../../modules/gaming/core.nix
 
-    # ./../../modules/hyprland-utils.nix
     # ./../../modules/latest-kernel.nix
     # ./../../modules/personal/core.nix
     # ./../../modules/dev/core.nix
