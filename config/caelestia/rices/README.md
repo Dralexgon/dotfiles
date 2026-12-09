@@ -50,7 +50,7 @@ wallpaper and takes its colours from it.
 
 | Rice | File | Author | Source |
 |---|---|---|---|
-| petals | `wallpapers/petals.png` | Unknown | Unknown |
+| petals | `wallpapers/petals.mp4` (video, the rice's wallpaper; `petals.png` is the old still one) | Unknown | Unknown |
 | vampire | `wallpapers/vampire.png` | rinfiora (Krul Tepes, *Owari no Seraph*) | Konachan post 228944, upscaled 4x with Upscayl |
 
 The wallpapers belong to their authors. If you are one of them and want yours credited differently
