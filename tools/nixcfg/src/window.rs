@@ -27,6 +27,50 @@ const TMUX_OPTIONS: &[&[&str]] = &[
     &["set", "-g", "focus-events", "on"],
 ];
 
+/// Alt+T: the theme menu, which works over anything shown in the session,
+/// a rebuild included. It saves the choice through `nixcfg --set-theme`, and
+/// recolors the pane when it runs a command (see mark_running).
+fn theme_menu(exe: &str) -> Vec<String> {
+    let mut args: Vec<String> = ["bind", "-n", "M-t", "display-menu", "-T", " Theme ", "-x", "C", "-y", "C"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    for (choice, key) in crate::theme::Choice::ALL.into_iter().zip(["c", "t"]) {
+        args.push(choice.label().into());
+        args.push(key.into());
+        args.push(format!(
+            "run-shell -b \"'{exe}' --set-theme {} '#{{?@nixcfg_running,#{{pane_tty}},}}'\"",
+            choice.name()
+        ));
+    }
+    args
+}
+
+/// Add the session's options and Alt+T menu to a tmux command.
+fn session_options(cmd: &mut Command, exe: &str) {
+    for option in TMUX_OPTIONS {
+        cmd.args(*option).arg(";");
+    }
+    cmd.args(theme_menu(exe)).arg(";");
+}
+
+/// Mark this tmux pane as running a command (or not anymore), for the
+/// Alt+T menu to recolor it.
+pub fn mark_running(running: bool) {
+    let Some(pane) = std::env::var_os("TMUX_PANE") else { return };
+    if !in_session() {
+        return;
+    }
+    let mut cmd = tmux();
+    cmd.args(["set", "-p", "-t"]).arg(pane);
+    if running {
+        cmd.args(["@nixcfg_running", "1"]);
+    } else {
+        cmd.args(["-u", "@nixcfg_running"]);
+    }
+    let _ = cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+}
+
 pub fn in_session() -> bool {
     std::env::var_os("NIXCFG_SESSION").is_some()
 }
@@ -46,9 +90,7 @@ pub fn attach_or_start(args: &mut Vec<String>) {
     let exe = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|_| "nixcfg".into());
     let mut cmd = Command::new("tmux");
     cmd.args(["-L", TMUX_SOCKET, "-f", "/dev/null"]);
-    for option in TMUX_OPTIONS {
-        cmd.args(*option).arg(";");
-    }
+    session_options(&mut cmd, &exe);
     // -A attaches to the session when it already exists.
     cmd.args(["new-session", "-A", "-s", "nixcfg", "-e", "NIXCFG_SESSION=1", &exe]).args(&*args);
     let err = cmd.exec();
@@ -147,9 +189,7 @@ fn ensure_session(exe: &str) -> bool {
     }
     let mut cmd = tmux();
     cmd.args(["-f", "/dev/null"]);
-    for option in TMUX_OPTIONS {
-        cmd.args(*option).arg(";");
-    }
+    session_options(&mut cmd, exe);
     cmd.args(["new-session", "-d", "-s", "nixcfg", "-e", "NIXCFG_SESSION=1", exe]);
     cmd.env_remove("TMUX").status().is_ok_and(|s| s.success())
 }
@@ -219,6 +259,8 @@ pub fn job(label: &str, log: &str, status: &str, cmd: &[String]) {
     use std::io::Write;
     let mut out = std::io::stdout();
     let shown: Vec<String> = cmd.iter().map(|a| crate::app::shell_quote(a)).collect();
+    mark_running(true);
+    let _ = write!(out, "{}", crate::theme::run_palette(crate::theme::Choice::load()));
     let _ = writeln!(out, "\n$ {}  (started outside nixcfg)\n", shown.join(" "));
     let _ = out.flush();
     let _ = std::fs::write(log, format!("$ {}\n", shown.join(" ")));
@@ -235,4 +277,7 @@ pub fn job(label: &str, log: &str, status: &str, cmd: &[String]) {
     let _ = write!(out, "\n{text}. Press Enter to go back to nixcfg...");
     let _ = out.flush();
     let _ = std::io::stdin().read_line(&mut String::new());
+    mark_running(false);
+    let _ = write!(out, "{}", crate::theme::PALETTE_RESET);
+    let _ = out.flush();
 }

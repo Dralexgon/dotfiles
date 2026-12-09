@@ -1,5 +1,7 @@
 //! Colors: Caelestia's Material You palette (generated from the wallpaper),
-//! Catppuccin Mocha without it, or the terminal's own colors (t).
+//! or the terminal's own colors. `t` (or Alt+T in the tmux session, even
+//! while a command runs) chooses between them; the choice is saved in
+//! ~/.local/state/nixcfg/theme.
 
 use std::path::PathBuf;
 use std::time::SystemTime;
@@ -13,6 +15,52 @@ pub fn scheme_path() -> PathBuf {
 
 pub fn scheme_mtime() -> Option<SystemTime> {
     std::fs::metadata(scheme_path()).and_then(|m| m.modified()).ok()
+}
+
+/// The theme chosen with `t` / Alt+T.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Choice {
+    Caelestia,
+    Terminal,
+}
+
+impl Choice {
+    pub const ALL: [Choice; 2] = [Choice::Caelestia, Choice::Terminal];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Choice::Caelestia => "caelestia",
+            Choice::Terminal => "terminal",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Choice::Caelestia => "Caelestia",
+            Choice::Terminal => "Terminal",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Choice::ALL.into_iter().find(|c| c.name() == s.trim())
+    }
+
+    fn path() -> PathBuf {
+        crate::cfg::home().join(".local/state/nixcfg/theme")
+    }
+
+    /// The saved choice, Caelestia when there is none.
+    pub fn load() -> Self {
+        std::fs::read_to_string(Self::path()).ok().and_then(|s| Self::parse(&s)).unwrap_or(Choice::Caelestia)
+    }
+
+    pub fn save(self) {
+        let path = Self::path();
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(path, format!("{}\n", self.name()));
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -56,23 +104,6 @@ pub fn caelestia_scheme() -> Option<(bool, serde_json::Map<String, serde_json::V
 }
 
 impl Theme {
-    /// Textual's catppuccin-mocha, nixcfg's colors without Caelestia.
-    pub fn fallback() -> Self {
-        let c = |s| hex(s).unwrap();
-        Theme {
-            ansi: false,
-            dark: true,
-            primary: c("#F5C2E7"),
-            accent: c("#fab387"),
-            error: c("#F28FAD"),
-            warning: c("#FAE3B0"),
-            success: c("#ABE9B3"),
-            fg: c("#cdd6f4"),
-            bg: c("#181825"),
-            panel: c("#45475a"),
-        }
-    }
-
     pub fn caelestia() -> Option<Self> {
         let (dark, colours) = caelestia_scheme()?;
         let get = |k: &str| colours.get(k).and_then(|v| v.as_str()).and_then(hex);
@@ -106,13 +137,14 @@ impl Theme {
         }
     }
 
-    /// The current theme: Caelestia's, or the fallback; the terminal's with `terminal`.
-    pub fn load(terminal: bool) -> Self {
+    /// The chosen theme. Caelestia's falls back on the terminal's colors
+    /// when there is no Caelestia palette.
+    pub fn load(choice: Choice) -> Self {
         let caelestia = Theme::caelestia();
-        if terminal {
-            return Theme::terminal(caelestia.as_ref().is_none_or(|t| t.dark));
+        match (choice, caelestia) {
+            (Choice::Caelestia, Some(t)) => t,
+            (_, caelestia) => Theme::terminal(caelestia.is_none_or(|t| t.dark)),
         }
-        caelestia.unwrap_or_else(Theme::fallback)
     }
 
     /// `color pct%` in Textual's CSS: the color blended over a base.
@@ -188,7 +220,7 @@ impl Theme {
 /// runs: OSC 10/11 the default foreground and background, OSC 4 the 16 ANSI
 /// colors (from Caelestia's term0-15). kitty and tmux both understand them;
 /// PALETTE_RESET puts the terminal's back.
-pub fn terminal_palette(theme: &Theme) -> String {
+fn terminal_palette(theme: &Theme) -> String {
     let mut codes = String::new();
     if let Some((_, c)) = caelestia_scheme() {
         for i in 0..16 {
@@ -203,8 +235,32 @@ pub fn terminal_palette(theme: &Theme) -> String {
     if let Some(bg) = to_hex(theme.bg) {
         codes += &format!("\x1b]11;{bg}\x1b\\");
     }
-    // Clears the screen so it is painted with the new background.
-    codes + "\x1b[2J\x1b[H"
+    codes
+}
+
+/// The escape codes that give a running command's terminal the chosen
+/// theme's colors (or put the terminal's own back).
+pub fn run_palette(choice: Choice) -> String {
+    let theme = Theme::load(choice);
+    if theme.ansi { PALETTE_RESET.to_string() } else { terminal_palette(&theme) }
+}
+
+/// `nixcfg --set-theme NAME [TTY]`, run by the Alt+T menu of the tmux
+/// session: save the choice (the TUI picks it up), and recolor TTY, the pane
+/// of a command running from nixcfg (its tmux pane option @nixcfg_running).
+pub fn set_theme_cli(name: &str, tty: Option<&str>) -> bool {
+    let Some(choice) = Choice::parse(name) else {
+        eprintln!("nixcfg --set-theme: unknown theme {name} (caelestia or terminal)");
+        return false;
+    };
+    choice.save();
+    if let Some(tty) = tty.filter(|t| !t.is_empty()) {
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new().write(true).open(tty) {
+            let _ = f.write_all(run_palette(choice).as_bytes());
+        }
+    }
+    true
 }
 
 pub const PALETTE_RESET: &str = "\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\";

@@ -91,7 +91,7 @@ enum Action {
     Build,
     Rebuild,
     Generations,
-    ToggleTheme,
+    ChooseTheme,
     Quit,
     Hide,
 }
@@ -114,7 +114,7 @@ const BINDINGS: &[(&str, &str, Action)] = &[
     ("b", "Build", Action::Build),
     ("r", "Switch", Action::Rebuild),
     ("c", "Generations", Action::Generations),
-    ("t", "Theme", Action::ToggleTheme),
+    ("t", "Theme", Action::ChooseTheme),
     ("q", "Quit", Action::Quit),
     ("esc", "Hide", Action::Hide),
 ];
@@ -130,6 +130,11 @@ enum PromptFor {
     Description { target: AddTarget, attr: String },
 }
 
+enum ChooseFor {
+    Host,
+    Theme,
+}
+
 enum ConfirmFor {
     DeleteModule(String),
     Run { cmd: Vec<String>, what: &'static str },
@@ -138,7 +143,7 @@ enum ConfirmFor {
 enum Modal {
     Prompt { title: String, input: Input, allow_empty: bool, purpose: PromptFor },
     Confirm { question: Vec<Spans>, purpose: ConfirmFor },
-    Choose { title: String, list: List },
+    Choose { title: String, list: List, purpose: ChooseFor },
     Generations { list: List, selected: HashSet<u32> },
     Search { target: AddTarget, title: String, input: Input, status: Spans, list: List, on_results: bool, id: u64 },
 }
@@ -171,7 +176,7 @@ pub struct App {
     tab_areas: Vec<(Rect, Tab)>,
     footer_areas: Vec<(Rect, Action)>,
     theme: Theme,
-    terminal_theme: bool, // t: the terminal's colors instead of nixcfg's
+    theme_choice: theme::Choice, // t / Alt+T: Caelestia's colors or the terminal's
     scheme_mtime: Option<Option<std::time::SystemTime>>,
     theme_checked: Instant,
     modal: Option<Modal>,
@@ -244,8 +249,8 @@ impl App {
             tab_labels: Default::default(),
             tab_areas: vec![],
             footer_areas: vec![],
-            theme: Theme::fallback(),
-            terminal_theme: false,
+            theme: Theme::terminal(true),
+            theme_choice: theme::Choice::load(),
             scheme_mtime: None,
             theme_checked: Instant::now(),
             modal: None,
@@ -337,8 +342,7 @@ impl App {
             label[..1].make_ascii_uppercase();
             tray.set_busy(&format!("{label} running…"));
         }
-        let theme = (!self.terminal_theme).then(|| self.theme.clone());
-        self.suspend(|| run_in_terminal(&cmd, what, theme.as_ref()));
+        self.suspend(|| run_in_terminal(&cmd, what));
         if let Some(tray) = &self.tray {
             tray.set_busy("");
         }
@@ -346,22 +350,44 @@ impl App {
 
     // Display
 
-    /// Load the theme when Caelestia's scheme changed; returns whether it did.
+    /// Load the theme when Caelestia's scheme or the chosen theme (also set
+    /// by the Alt+T menu) changed; returns whether it did.
     fn load_theme(&mut self) -> bool {
         let mtime = theme::scheme_mtime();
-        if self.scheme_mtime == Some(mtime) {
+        let choice = theme::Choice::load();
+        if self.scheme_mtime == Some(mtime) && self.theme_choice == choice {
             return false;
         }
         self.scheme_mtime = Some(mtime);
-        self.theme = Theme::load(self.terminal_theme);
+        self.theme_choice = choice;
+        self.theme = Theme::load(choice);
         true
     }
 
-    fn toggle_theme(&mut self) {
-        self.terminal_theme = !self.terminal_theme;
-        self.scheme_mtime = None; // makes load_theme apply it now
+    fn choose_theme(&mut self) {
+        let caelestia = Theme::caelestia().is_some();
+        let mut list = List::default();
+        list.set_rows(
+            theme::Choice::ALL
+                .into_iter()
+                .map(|c| {
+                    let note = match c {
+                        theme::Choice::Caelestia if !caelestia => "  no Caelestia palette: the terminal's colors",
+                        theme::Choice::Caelestia => "  the wallpaper's colors",
+                        theme::Choice::Terminal => "  the terminal's own colors",
+                    };
+                    Row::option(c.name().to_string(), vec![plain(c.label()), span(note, self.theme.dim())])
+                })
+                .collect(),
+        );
+        list.highlighted = theme::Choice::ALL.iter().position(|c| *c == self.theme_choice);
+        self.modal = Some(Modal::Choose { title: "Theme (Alt+T while a command runs)".into(), list, purpose: ChooseFor::Theme });
+    }
+
+    fn set_theme(&mut self, choice: theme::Choice) {
+        choice.save();
         self.load_theme();
-        self.notify(if self.terminal_theme { "Terminal colors" } else { "nixcfg colors" });
+        self.notify(format!("{} colors", choice.label()));
     }
 
     fn refresh_all(&mut self) {
@@ -1334,7 +1360,7 @@ impl App {
         let mut list = List::default();
         list.set_rows(cfg::list_hosts().into_iter().map(|h| Row::option(h.clone(), vec![plain(h)])).collect());
         list.first();
-        self.modal = Some(Modal::Choose { title: "Host to edit".into(), list });
+        self.modal = Some(Modal::Choose { title: "Host to edit".into(), list, purpose: ChooseFor::Host });
     }
 
     fn run_action(&mut self, action: Action) {
@@ -1363,7 +1389,7 @@ impl App {
             Action::Build => self.build(),
             Action::Rebuild => self.ask_rebuild(),
             Action::Generations => self.generations(),
-            Action::ToggleTheme => self.toggle_theme(),
+            Action::ChooseTheme => self.choose_theme(),
             Action::Quit => self.quit = true,
             Action::Hide => {
                 window::hide();
@@ -1499,15 +1525,24 @@ impl App {
                 KeyCode::Char('n') | KeyCode::Esc => return,
                 _ => {}
             },
-            Modal::Choose { list, .. } => {
+            Modal::Choose { list, purpose, .. } => {
                 if esc {
                     return;
                 }
                 if key.code == KeyCode::Enter {
-                    if let Some(host) = list.current_id().map(str::to_string) {
-                        self.host = host.clone();
-                        self.state = cfg::load_state(&host);
-                        self.refresh_all();
+                    let id = list.current_id().map(str::to_string);
+                    match (purpose, id) {
+                        (ChooseFor::Host, Some(host)) => {
+                            self.host = host.clone();
+                            self.state = cfg::load_state(&host);
+                            self.refresh_all();
+                        }
+                        (ChooseFor::Theme, Some(name)) => {
+                            if let Some(choice) = theme::Choice::parse(&name) {
+                                self.set_theme(choice);
+                            }
+                        }
+                        _ => {}
                     }
                     return;
                 }
@@ -2033,7 +2068,7 @@ impl App {
                 y += 1;
                 text(f, vec![hint("y yes   n no")], t.muted(), &mut y);
             }
-            Modal::Choose { title, list } => {
+            Modal::Choose { title, list, .. } => {
                 text(f, vec![vec![plain(title.clone())]], title_style, &mut y);
                 y += 1;
                 let h = inner.y + inner.height - y;
@@ -2159,14 +2194,14 @@ pub fn shell_quote(s: &str) -> String {
 
 /// Run a command attached to the terminal, then wait for Enter.
 ///
-/// With a theme, the terminal takes its colors meanwhile. The window may have
-/// been closed (or hidden) meanwhile, so the result is also sent as a desktop
-/// notification.
-fn run_in_terminal(cmd: &[String], what: &str, theme: Option<&Theme>) {
+/// The terminal takes the chosen theme's colors meanwhile, and Alt+T changes
+/// them (see window::theme_menu). The window may have been closed (or hidden)
+/// meanwhile, so the result is also sent as a desktop notification.
+fn run_in_terminal(cmd: &[String], what: &str) {
     let mut out = io::stdout();
-    if let Some(theme) = theme {
-        let _ = write!(out, "{}", theme::terminal_palette(theme));
-    }
+    window::mark_running(true);
+    // The palette, then a clear so the screen is painted with its background.
+    let _ = write!(out, "{}\x1b[2J\x1b[H", theme::run_palette(theme::Choice::load()));
     let _ = writeln!(out, "\n$ {}\n", cmd.join(" "));
     let _ = out.flush();
     let status = Command::new(&cmd[0]).args(&cmd[1..]).current_dir(&*DOTFILES).status();
@@ -2179,8 +2214,7 @@ fn run_in_terminal(cmd: &[String], what: &str, theme: Option<&Theme>) {
     let _ = write!(out, "\n{status}. Press Enter to go back to nixcfg...");
     let _ = out.flush();
     let _ = io::stdin().read_line(&mut String::new());
-    if theme.is_some() {
-        let _ = write!(out, "{}", theme::PALETTE_RESET);
-        let _ = out.flush();
-    }
+    window::mark_running(false);
+    let _ = write!(out, "{}", theme::PALETTE_RESET);
+    let _ = out.flush();
 }

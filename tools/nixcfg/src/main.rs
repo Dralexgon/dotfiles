@@ -33,6 +33,11 @@ fn main() {
         let _ = writeln!(std::io::stdout(), "{}", serde_json::to_string_pretty(&dump::dump()).unwrap());
         return;
     }
+    // nixcfg --set-theme NAME [TTY] (the Alt+T menu, see window.rs)
+    if args.first().is_some_and(|a| a == "--set-theme") {
+        let ok = args.get(1).is_some_and(|name| theme::set_theme_cli(name, args.get(2).map(String::as_str)));
+        std::process::exit(if ok { 0 } else { 2 });
+    }
     // nixcfg --run LABEL -- CMD... / nixcfg --job LABEL LOG STATUS -- CMD... (see window.rs)
     if let (Some(mode), Some(sep)) = (args.first(), args.iter().position(|a| a == "--")) {
         let (head, cmd) = (&args[1..sep], &args[sep + 1..]);
@@ -52,6 +57,7 @@ fn main() {
         println!("  --dump        print what nixcfg reads and every edit it can make, as JSON");
         println!("  --run LABEL -- CMD...  run CMD in nixcfg's tmux session, without showing it, mirror its output");
         println!("                here and exit with its code: lets scripts and agents show their builds");
+        println!("  --set-theme caelestia|terminal [TTY]  choose the theme (t, or Alt+T in the session), recolor TTY");
         return;
     }
     if cfg::list_hosts().is_empty() {

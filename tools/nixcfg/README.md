@@ -177,7 +177,7 @@ the tab is shown.
 | `b` | Build the host's system (no sudo, nothing is activated): `nh os build`, or `nix build` |
 | `r` | `nh os switch`, or `sudo nixos-rebuild switch` without `nh` (only for this machine, asks first) |
 | `c` | Delete old system generations of this machine (see below) |
-| `t` | Toggle between nixcfg's colors and the terminal's |
+| `t` | Choose the theme: Caelestia or Terminal (Alt+T works anywhere in the session, even during a rebuild) |
 | `q` | Quit (really stops nixcfg, unlike hiding or closing its window) |
 | `Esc` | Hide the window (in a list, under Hyprland: see [Running in the background](#running-in-the-background)) |
 
@@ -291,14 +291,25 @@ If it still feels slow, what is left:
 
 ## Look
 
-nixcfg uses the colors of your Caelestia shell (the Material You palette in
-`~/.local/state/caelestia/scheme.json`, generated from the wallpaper) and
-follows it live when the wallpaper changes. Without Caelestia it falls back
-to Catppuccin Mocha.
+`t` opens a menu to choose the theme:
 
-The output of an update, build or switch is shown in the same colors: the
-terminal's palette is changed while the command runs (OSC 4/10/11), then put
-back. `t` switches nixcfg to the terminal's own colors instead, for both.
+- **Caelestia**: the colors of your Caelestia shell (the Material You palette
+  in `~/.local/state/caelestia/scheme.json`, generated from the wallpaper),
+  followed live when the wallpaper changes. Without Caelestia it falls back
+  to the terminal's colors.
+- **Terminal**: the terminal's own colors.
+
+The choice is saved in `~/.local/state/nixcfg/theme`. The output of an
+update, build or switch (and of `nixcfg --run` jobs) is shown in the same
+colors: with Caelestia, the terminal's palette is changed while the command
+runs (OSC 4/10/11), then put back.
+
+While a command runs, `t` goes to the command, so the menu is also on
+**Alt+T**, a tmux binding of nixcfg's session: it works over the TUI and over
+a running rebuild, and recolors the command's output right away (the pane is
+marked with the `@nixcfg_running` option while it runs). It calls
+`nixcfg --set-theme caelestia|terminal [TTY]`. Not available with
+`--foreground` (no tmux).
 
 ## Files
 
