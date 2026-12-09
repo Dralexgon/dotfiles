@@ -58,6 +58,11 @@ local function read_hostname()
     return name
 end
 
+-- A video wallpaper doesn't survive a logout: play it again if it is still the wallpaper (tools/video-wallpaper)
+hl.on("hyprland.start", function()
+    hl.exec_cmd("video-wallpaper restore")
+end)
+
 if read_hostname() == "nixos-gray-laptop" then
     hl.on("hyprland.start", function()
         hl.exec_cmd("hyprctl switchxkblayout all 2")

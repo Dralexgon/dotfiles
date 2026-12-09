@@ -1,6 +1,6 @@
 { config, lib, pkgs, username, ... }:
 
-# Plain Hyprland, without Caelestia: waybar, rofi, swaync, hyprpaper, hyprlock, wlogout.
+# Plain Hyprland, without Caelestia: waybar, rofi, swaync, awww, hyprlock, wlogout.
 # The compositor itself is in hyprland/compositor.nix (shared with caelestia).
 #
 # Its own login session, "Hyprland (plain)", starts Hyprland with config/hypr-plain/hyprland.lua
@@ -18,7 +18,7 @@ lib.mkIf (lib.elem "hyprland" config.desktop.enabled) {
     waybar # Status bar
     rofi # App launcher
     swaynotificationcenter # Notifications and their panel
-    hyprpaper # Wallpaper
+    awww # Wallpaper, with animated transitions (and GIFs)
     hyprlock # Lock screen
     wlogout # Logout menu
     clipse # Clipboard history

@@ -108,6 +108,9 @@ lib.mkIf (lib.elem "caelestia" config.desktop.enabled) {
     # "Rices" in the app launcher: pick adaptive / petals / vampire (tools/rice-picker)
     (import ../../../tools/rice-picker { inherit pkgs; })
 
+    # A video as the wallpaper, played by mpvpaper (tools/video-wallpaper), e.g. a rice's "wallpaper": "x.mp4"
+    (import ../../../tools/video-wallpaper { inherit pkgs; })
+
     # Bats flying across the screen on a switch to the vampire rice, started by set_rice() (tools/bat-swarm)
     (import ../../../tools/bat-swarm {
       inherit pkgs;

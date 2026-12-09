@@ -9,7 +9,7 @@ Each card shows the rice's palette; clicking one (or pressing 1-9, or Enter on i
 current scheme and follows it live when the scheme changes.
 
 `--apply NAME` is the shell side of a switch, run by set_rice(): the Caelestia scheme, the
-wallpaper, the cursor and the fonts (set_rice() itself does the Hyprland side).
+wallpaper (a video goes through tools/video-wallpaper), the cursor and the fonts (set_rice() itself does the Hyprland side).
 
 One instance only: launching it again while it is open closes it when it has the focus,
 or brings it up otherwise. Escape, Ctrl + W and Ctrl + Q close it.
@@ -95,6 +95,14 @@ def wallpaper_path(value):
     # resolve(): RICES_DIR goes through the ~/.config/caelestia symlink, and "../" must climb the
     # real folders (config/caelestia/rices -> the dotfiles), not the symlink's
     return path if path.is_absolute() else (RICES_DIR / path).resolve()
+
+
+VIDEO_SUFFIXES = {".mp4", ".webm", ".mkv", ".mov", ".avi", ".m4v", ".gif"}
+
+
+def is_video(path):
+    """Played by video-wallpaper (mpvpaper) rather than shown by Caelestia. GIFs too: Caelestia shows them still."""
+    return Path(path).suffix.lower() in VIDEO_SUFFIXES
 
 
 def read_scheme_file(name, flavour, mode):
@@ -232,8 +240,12 @@ def apply_rice(name):
         cmd = ["caelestia", "scheme", "set", "-n", "dynamic"]
     errors.append(run(*cmd))
     wallpaper = wallpaper_path(rice.get("wallpaper"))
-    if wallpaper:
-        # after the scheme, so it is no longer dynamic; -N: a bright wallpaper must not flip the mode to light
+    # after the scheme, so it is no longer dynamic; -N: a bright wallpaper must not flip the mode to light
+    if wallpaper and is_video(wallpaper):
+        # played by mpvpaper, Caelestia gets its first frame (tools/video-wallpaper)
+        errors.append(run("video-wallpaper", "set", str(wallpaper)))
+    elif wallpaper:
+        # a video still playing stops by itself once Caelestia's wallpaper changes
         errors.append(run("caelestia", "wallpaper", "-N", "-f", str(wallpaper)))
     cursor = rice.get("cursor") or {}
     if cursor.get("theme"):
@@ -344,7 +356,7 @@ def run_gui():
             self.mode = dropdown(["dark", "light"], scheme.get("mode", "dark"))
             add("Colour scheme", self.scheme, self.mode)
 
-            self.wallpaper = entry(rice.get("wallpaper"), "keep the current wallpaper")
+            self.wallpaper = entry(rice.get("wallpaper"), "keep the current wallpaper (an image or a video)")
             pick = Gtk.Button(label="Choose…")
             pick.connect("clicked", lambda *_: self.choose_wallpaper())
             add("Wallpaper", self.wallpaper, pick)
@@ -429,10 +441,14 @@ def run_gui():
 
         def choose_wallpaper(self):
             dialog = Gtk.FileDialog(title="Wallpaper")
-            filt = Gtk.FileFilter(name="Images")
-            filt.add_mime_type("image/*")
             filters = Gio.ListStore.new(Gtk.FileFilter)
-            filters.append(filt)
+            both = Gtk.FileFilter(name="Images and videos")
+            for name, mime in (("Images", "image/*"), ("Videos", "video/*")):
+                filt = Gtk.FileFilter(name=name)
+                filt.add_mime_type(mime)
+                both.add_mime_type(mime)
+                filters.append(filt)
+            filters.insert(0, both)
             dialog.set_filters(filters)
             current = wallpaper_path(self.wallpaper.get_text())
             if current and current.parent.is_dir():

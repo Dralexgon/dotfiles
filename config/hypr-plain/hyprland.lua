@@ -2,7 +2,7 @@
 -- Its login session ("Hyprland (plain)") starts Hyprland with this file instead of ~/.config/hypr,
 -- which is Caelestia's. Everything is in this one file, the other configs sit next to it.
 --
--- waybar (bar), rofi (launcher), swaync (notifications), hyprpaper (wallpaper),
+-- waybar (bar), rofi (launcher), swaync (notifications), awww (wallpaper, wallpaper.sh),
 -- hyprlock (lock screen), wlogout (logout menu), clipse (clipboard), hyprshot (screenshots).
 
 local dir = os.getenv("HOME") .. "/.config/hypr-plain"
@@ -26,7 +26,7 @@ hl.monitor({ output = "DP-1", mode = "3840x2160@164.99Hz", position = "0x0", sca
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar -c " .. dir .. "/waybar/config.jsonc -s " .. dir .. "/waybar/style.css")
     hl.exec_cmd("swaync")
-    hl.exec_cmd("hyprpaper -c " .. dir .. "/hyprpaper.conf")
+    hl.exec_cmd(dir .. "/wallpaper.sh init")
     hl.exec_cmd("clipse -listen")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
@@ -161,6 +161,9 @@ bind("SUPER + Space", exec("hyprctl switchxkblayout all next"), "Next keyboard l
 bind("SUPER + L", exec("hyprlock -c " .. dir .. "/hyprlock.conf"), "Lock")
 bind("SUPER + O", exec("wlogout"), "Logout menu")
 bind("CTRL + ALT + Delete", exec("uwsm stop"), "Log out")
+
+-- Wallpaper (awww: the rices' wallpapers and ~/Pictures/Wallpapers)
+bind("SUPER + W", exec(dir .. "/wallpaper.sh next"), "Next wallpaper")
 
 -- Screenshots
 bind("Print", exec("hyprshot -m output"), "Screenshot of the screen")

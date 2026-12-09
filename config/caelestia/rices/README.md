@@ -9,7 +9,7 @@ The Rices app can edit them (the ⚙ button on a card) and create new ones.
 | `order` | position in the picker and in the SUPER + SHIFT + R cycle | last |
 | `title`, `icon`, `tagline`, `effects` | text on the picker card | |
 | `scheme` | `{name, flavour, mode}` of a scheme in `../schemes/` | colours from the wallpaper (`caelestia scheme set -n dynamic`) |
-| `wallpaper` | image path (`~/` or relative to this folder) | keep the current wallpaper |
+| `wallpaper` | image or video path (`~/` or relative to this folder), see Video wallpapers below | keep the current wallpaper |
 | `windowfx` | window open/close effect: `petals`, `blood`, `blood-legacy`, `off` | |
 | `cursorfx` | particles behind the pointer: `petals`, `blood`, `image`, `off` | |
 | `trail` | pointer trail colour, `#RRGGBB` | the scheme's colour |
@@ -34,6 +34,14 @@ runs is only seen after `caelestia shell -k && caelestia shell -d`.
 | adaptive | Caelestia's default (no font set) | Caelestia's default |
 | petals | Quicksand (round, soft) | Maple Mono NF (rounded, cursive italics) |
 | vampire | EB Garamond (old-world serif) | VictorMono Nerd Font (sharp cursive italics) |
+
+## Video wallpapers
+
+A `wallpaper` ending in `.mp4`, `.webm`, `.mkv`, `.mov`, `.avi`, `.m4v` or `.gif` is played by
+`video-wallpaper` (`tools/video-wallpaper`): mpvpaper draws it under the windows, on the GPU, paused
+while a window hides it, and Caelestia gets its first frame, so the dynamic scheme, the lock screen
+and rgbfx follow it. It plays again after a login, and stops by itself when Caelestia's wallpaper
+changes to anything else. Outside rices: `video-wallpaper set FILE` / `video-wallpaper stop`.
 
 ## Wallpapers
 
