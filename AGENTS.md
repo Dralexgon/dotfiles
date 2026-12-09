@@ -22,7 +22,7 @@ Who I am and how to address me: `~/AGENTS.md`.
 
 - Every change to `~/.config` should live in this repo: if a file isn't here yet, add it under `config/` and symlink it.
 - Prefer the declarative NixOS way. Rebuild with `sudo nixos-rebuild switch --flake ~/dotfiles#<hostname>` (current machine: `nixos-tower-RX9070XT-4Tssd`).
-- Python tools (rice-picker, bat-swarm, keybinds-viewer, rgbfx...) run from the checkout when there is one, so editing them needs no rebuild; only `default.nix` changes do.
+- Python tools (rice-picker, bat-swarm, petal-fall, keybinds-viewer, rgbfx...) run from the checkout when there is one, so editing them needs no rebuild; only `default.nix` changes do.
 - Hyprland plugins in `tools/hypr-*` are built against `pkgs.hyprland`: rebuild after a Hyprland update.
 - Rices are one JSON file each in `config/caelestia/rices/` (see its README): `set_rice()` in `hypr/rices.lua` does the Hyprland side, `rice-picker --apply` the rest. The rices' wallpapers live in `config/caelestia/rices/wallpapers/`, referenced relative to the rices folder (`wallpapers/<rice>.png`); credit the author in the rices README.
 - Nothing personal goes in this public repo (real name, work/school email...): put it in the private `~/dotfiles-private` ([Dralexgon/dotfiles-private](https://github.com/Dralexgon/dotfiles-private)) and list it in its `links` file. `install.sh` (step 3, before the host setup so a cloned life-manager preselects its module; or `./install.sh --private` alone) clones it and runs its own `install.sh` (sourced in a subshell, so it can use `ask_yes_no` / `backup_and_link` in the current installer mode; it links the `links` files and does any other private setup): quietly when the current credentials can read it, after a yes/no + GitHub login when the machine isn't logged in, and not at all when logged in with another account. The git configs live there too. Git identity is `Dralexgon <dral3xgon@gmail.com>`, the only public email.
@@ -96,7 +96,7 @@ nixosConfigurations."nixos-tower-RX9070XT" = nixpkgs.lib.nixosSystem {
 ### Rice switching
 
 - [x] Vampire: bats fly across the screen when switching to the vampire rice
-- [ ] Petals: make a rice switching animation (falling petals) when switching to the petals rice
+- [x] Petals: make a rice switching animation (falling petals) when switching to the petals rice (`tools/petal-fall`: a Quickshell overlay like bat-swarm, a gust of tumbling cherry petals in the scheme pinks, the `transition` of `petals.json`)
 - [ ] Petals: use a cute catgirl cursor with cute animations for the petals rice (vampire and adaptive keep bibata)
 - [ ] add sound effects for the rices (windows opening/closing, workspace switch, notifications, etc...)
 

@@ -117,6 +117,12 @@ lib.mkIf (lib.elem "caelestia" config.desktop.enabled) {
       quickshell = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
     })
 
+    # Cherry petals falling across the screen on a switch to the petals rice, started by set_rice() (tools/petal-fall)
+    (import ../../../tools/petal-fall {
+      inherit pkgs;
+      quickshell = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    })
+
     # Recolours Yaru folders to the exact scheme primary, called by apply-scheme.sh
     (writers.writePython3Bin "caelestia-recolor-folders" {
       libraries = with python3Packages; [ pillow numpy ];

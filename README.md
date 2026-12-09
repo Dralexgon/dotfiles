@@ -108,6 +108,7 @@ The rest are Caelestia's defaults, with my changes in `config/caelestia/hypr-var
 | [`hypr-expo`](tools/hypr-expo/README.md) | Hyprland plugin: workspace overview (hyprexpo, ported to Hyprland 0.57) |
 | [`hypr-liquid`](tools/hypr-liquid/README.md) | Hyprland plugin: Liquid Glass windows ([hyprliquid](https://github.com/zaregototsukai/hyprliquid)) |
 | [`bat-swarm`](tools/bat-swarm/README.md) | Bats flying across the screen (vampire rice transition) |
+| [`petal-fall`](tools/petal-fall/README.md) | Cherry petals falling across the screen (petals rice transition) |
 | [`zen-sidebar`](tools/zen-sidebar/README.md) | Save and restore the Zen browser sidebar |
 | [`installer-gui`](tools/installer-gui/README.md) | `install.sh` in a window (`./install.sh --gui`) |
 | [`voice-changer-tray`](tools/voice-changer-tray/README.md) | Tray icon for the [voice changer](https://github.com/Dralexgon/nix-voice-changer) |

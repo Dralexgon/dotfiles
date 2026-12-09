@@ -13,7 +13,7 @@
     "windowfx": "petals",
     "cursorfx": "petals",
     "trail": null,
-    "transition": null,
+    "transition": "petal-fall",
     "cursor": {
         "theme": "Bibata-Modern-Classic",
         "size": 24

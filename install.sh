@@ -666,8 +666,8 @@ tool_packages() {
 		tool="${TOOL_OPTIONS[$i]}"
 		printf '    # tools/%s\n' "$tool"
 		case "$tool" in
-			bat-swarm)
-				printf '    (import ./../../../tools/bat-swarm {\n'
+			bat-swarm | petal-fall)
+				printf '    (import ./../../../tools/%s {\n' "$tool"
 				printf '      inherit pkgs;\n'
 				printf '      quickshell = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;\n'
 				printf '    })\n'
