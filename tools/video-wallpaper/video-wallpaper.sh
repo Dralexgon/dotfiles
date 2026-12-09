@@ -85,7 +85,10 @@ case "${1:-}" in
     # panscan=1: fill the screen, cropping, like a "cover" wallpaper
     mpvpaper -p -l bottom -o "no-audio loop hwdec=auto panscan=1.0 really-quiet" ALL "$video" &
     player=$!
-    trap 'kill "$player" 2>/dev/null' EXIT TERM INT
+    # exit on TERM too: a trap that only kills the player keeps the loop going, and `systemctl stop`
+    # (so `set`, killed by rice-picker's 30 s timeout) then hangs until inotifywait times out
+    trap 'kill "$player" 2>/dev/null' EXIT
+    trap 'exit 0' TERM INT
     mkdir -p "$(dirname "$caelestia_path")"
     # caelestia may write its state a moment after `set` returns
     for _ in 1 2 3 4 5 6 7 8 9 10; do
