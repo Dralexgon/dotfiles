@@ -46,7 +46,6 @@ in
       efiSupport = true;
       device = "nodev";
       useOSProber = true;
-      theme = pkgs.catppuccin-grub;
       extraConfig = ''
         menuentry "UEFI Firmware Settings" {
           fwsetup
