@@ -58,11 +58,9 @@ in
     # animation was a black screen. Draw on simpledrm right away, it hands over to the GPU driver
     # (amdgpu / nvidia_drm) once that loads.
     "plymouth.use-simpledrm"
-  ] ++ lib.optionals nvidia [
-    # Give plymouth a real NVIDIA framebuffer to hand over to.
-    "nvidia_drm.modeset=1"
-    "nvidia_drm.fbdev=1"
   ];
+  # NVIDIA's framebuffer for plymouth (nvidia-drm modeset + fbdev) is already set by
+  # hardware.nvidia.modesetting.enable in gpu/nvidia.nix.
 
   # Load the NVIDIA driver in the initrd. Otherwise it loads in stage 2, takes the screen over from
   # simpledrm mid animation, and plymouth freezes, flickers or disappears.
