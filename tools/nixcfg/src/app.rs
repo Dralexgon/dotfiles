@@ -1263,19 +1263,37 @@ impl App {
             cmd.extend(["--flake".into(), posix(&DOTFILES)]);
             cmd
         };
+        let quote = |s: &str| format!("'{}'", s.replace('\'', r"'\''"));
+        let mut script = String::new();
         // Pinned release downloads that aren't flake inputs (the Horizon launcher) are bumped
         // first by their own script; a failed lookup (offline, rate limit) doesn't stop the update.
         let horizon = DOTFILES.join("nixos/modules/gaming/update-horizon-launcher.sh");
-        let cmd = if horizon.exists() {
-            let quoted: Vec<String> = update.iter().map(|a| format!("'{}'", a.replace('\'', r"'\''"))).collect();
-            let script = format!("'{}' || true; exec {}", posix(&horizon).replace('\'', r"'\''"), quoted.join(" "));
-            vec!["sh".into(), "-c".into(), script]
+        if horizon.exists() {
+            script += &format!("{} || true; ", quote(&posix(&horizon)));
+        }
+        let quoted: Vec<String> = update.iter().map(|a| quote(a)).collect();
+        // The new shell and CLI come with the switch, but Caelestia's dots in ~/.config
+        // (hypr variables, keybinds...) follow upstream HEAD and only move with
+        // `caelestia update`: run it after a successful switch so the three stay in step.
+        // Per user, so only on this machine; --noconfirm because it can't prompt here
+        // (new optional components stay off). A failure doesn't fail the update.
+        let dots = switch && cfg::has_caelestia_dots();
+        if dots {
+            script += &format!(
+                "{}; status=$?; [ $status -eq 0 ] || exit $status; \
+                 printf '\\n==> caelestia update (dots in ~/.config)\\n'; \
+                 caelestia update --noconfirm || printf '\\ncaelestia update failed: the system update itself succeeded\\n'; \
+                 exit 0",
+                quoted.join(" ")
+            );
         } else {
-            update
-        };
+            script += &format!("exec {}", quoted.join(" "));
+        }
+        let cmd = if horizon.exists() || dots { vec!["sh".into(), "-c".into(), script] } else { update };
         // flake.lock is shared, so this updates every host, not just this one.
         let mut question = "Update every flake input (flake.lock, all hosts)".to_string();
-        question += &if switch { format!(" and switch {}?", self.host) } else { "?".into() };
+        question += &if switch { format!(" and switch {}", self.host) } else { String::new() };
+        question += if dots { ", then caelestia update (this machine's ~/.config)?" } else { "?" };
         self.modal = Some(Modal::Confirm { question: vec![vec![plain(question)]], purpose: ConfirmFor::Run { cmd, what: "update" } });
     }
 

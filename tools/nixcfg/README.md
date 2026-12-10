@@ -173,7 +173,7 @@ the tab is shown.
 | `1` / `2` / `3` | Show the Modules / Packages / Keybinds tab |
 | `h` | Switch host |
 | `g` | Show `git diff` of `nixos/` and `flake.lock` |
-| `u` | Update `flake.lock` (shared by all hosts, asks first). With `nh`, on this machine: `nh os switch --update` (update, then switch) |
+| `u` | Update `flake.lock` (shared by all hosts, asks first). With `nh`, on this machine: `nh os switch --update` (update, then switch), followed by `caelestia update --noconfirm` when the Caelestia dots are installed (their files in `~/.config` follow upstream, not `flake.lock`; a failure there does not fail the update) |
 | `b` | Build the host's system (no sudo, nothing is activated): `nh os build`, or `nix build` |
 | `r` | `nh os switch`, or `sudo nixos-rebuild switch` without `nh` (only for this machine, asks first) |
 | `c` | Delete old system generations of this machine (see below) |

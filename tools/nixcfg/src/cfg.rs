@@ -367,6 +367,15 @@ pub fn has_nh() -> bool {
     which("nh").is_some()
 }
 
+/// Whether `caelestia update` can run here: the CLI is installed and the Caelestia
+/// dots were deployed once by `caelestia install` (it refuses to update otherwise).
+pub fn has_caelestia_dots() -> bool {
+    let state = std::env::var_os("XDG_STATE_HOME")
+        .filter(|s| !s.is_empty())
+        .map_or_else(|| home().join(".local/state"), PathBuf::from);
+    which("caelestia").is_some() && state.join("caelestia/dots-state.json").is_file()
+}
+
 pub fn nh_args(host: &str) -> Vec<String> {
     let mut args = vec![posix(&DOTFILES), "--hostname".into(), host.into()];
     args.extend(flake_args(host));
