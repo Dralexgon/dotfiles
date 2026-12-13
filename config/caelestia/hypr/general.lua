@@ -71,7 +71,7 @@ end
 
 hl.config({
     input = {
-        sensitivity = -0.3, -- -0.3, -- -0.1,
+        sensitivity = -0.5, -- -0.5, -- -0.1,
         kb_layout = "us,us,fr",
         kb_variant = ",intl,",
         kb_options = ""
