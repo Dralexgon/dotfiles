@@ -140,7 +140,9 @@
     gnutar
     zulu21 # Java for the Minecraft server (21 LTS: zulu23 is EOL, removed from nixpkgs)
 
+    nh # To rebuild easier
     chromium # To let claude test the wiki
+    gh # To use git easier
   ];
 
   # NixOS release this host was installed with: keep it, even after upgrades
