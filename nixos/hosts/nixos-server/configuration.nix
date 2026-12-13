@@ -142,6 +142,7 @@
 
     nh # To rebuild easier
     chromium # To let claude test the wiki
+    firefox # To let claude test the wiki in Firefox too
     gh # To use git easier
   ];
 
