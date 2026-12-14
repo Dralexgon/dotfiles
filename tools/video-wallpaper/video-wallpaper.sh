@@ -1,9 +1,12 @@
 # video-wallpaper: a video as the Caelestia wallpaper, played by mpvpaper.
 #
-# Caelestia can't play video, so mpvpaper plays it on the "bottom" layer, above Caelestia's
-# own wallpaper and below the windows. Caelestia gets the video's first frame as its wallpaper,
-# so the colour scheme (dynamic), the lock screen and everything else that follows the wallpaper
-# still work, and nothing jumps when the video starts.
+# Caelestia can't play video, so mpvpaper plays it on the "background" layer. While it plays,
+# Caelestia's background.wallpaperEnabled is off (in shell.json, reloaded live): its background
+# window then moves up to the "bottom" layer and turns transparent, so the audio visualiser and
+# the desktop clock show above the video. It is turned back on when the video stops. Caelestia
+# still gets the video's first frame as its wallpaper, so the colour scheme (dynamic), the lock
+# screen and everything else that follows the wallpaper still work, and nothing jumps when the
+# video starts or stops.
 #
 # The player runs as the systemd user unit video-wallpaper.service, with a watcher: when the
 # Caelestia wallpaper changes to anything else (its wallpaper picker, a rice with an image...),
@@ -20,6 +23,19 @@ state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/caelestia"
 state="$state_dir/video-wallpaper"               # the video's path
 caelestia_path="$state_dir/wallpaper/path.txt"   # Caelestia's current wallpaper
 frames="${XDG_CACHE_HOME:-$HOME/.cache}/caelestia/video-frames"
+shell_json="${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/shell.json"
+
+# Caelestia's own wallpaper on (true) or off (false). Rewritten in place (it is a symlink into
+# the dotfiles), and only when the value changes.
+caelestia_wallpaper() {
+  [ -f "$shell_json" ] || return 0
+  [ "$(jq '.background.wallpaperEnabled // true' "$shell_json")" = "$1" ] && return 0
+  local tmp
+  tmp=$(mktemp) || return 1
+  jq --indent 4 --argjson v "$1" '.background.wallpaperEnabled = $v' "$shell_json" > "$tmp" \
+    && cat "$tmp" > "$shell_json"
+  rm -f "$tmp"
+}
 
 # The video's first frame, cached by path + modification time
 frame_of() {
@@ -83,11 +99,13 @@ case "${1:-}" in
     video=$2 frame=$(realpath -m "$3")
     # -p: pause while the wallpaper is hidden (fullscreen windows...); hwdec: decoded by the GPU;
     # panscan=1: fill the screen, cropping, like a "cover" wallpaper
-    mpvpaper -p -l bottom -o "no-audio loop hwdec=auto panscan=1.0 really-quiet" ALL "$video" &
+    mpvpaper -p -l background -o "no-audio loop hwdec=auto panscan=1.0 really-quiet" ALL "$video" &
     player=$!
-    # exit on TERM too: a trap that only kills the player keeps the loop going, and `systemctl stop`
-    # (so `set`, killed by rice-picker's 30 s timeout) then hangs until inotifywait times out
-    trap 'kill "$player" 2>/dev/null' EXIT
+    # Caelestia's wallpaper back on before the player goes, so its frame is there when the video
+    # disappears. Exit on TERM too: a trap that only kills the player keeps the loop going, and
+    # `systemctl stop` (so `set`, killed by rice-picker's 30 s timeout) then hangs until
+    # inotifywait times out
+    trap 'caelestia_wallpaper true; kill "$player" 2>/dev/null' EXIT
     trap 'exit 0' TERM INT
     mkdir -p "$(dirname "$caelestia_path")"
     # caelestia may write its state a moment after `set` returns
@@ -95,6 +113,9 @@ case "${1:-}" in
       [ "$(current_wallpaper)" = "$frame" ] && break
       sleep 0.5
     done
+    # Caelestia's wallpaper off once the video is up (so no black flash): its window moves above
+    # the video, transparent, and the visualiser shows
+    caelestia_wallpaper false
     while kill -0 "$player" 2>/dev/null; do
       if [ "$(current_wallpaper)" != "$frame" ]; then
         rm -f "$state"

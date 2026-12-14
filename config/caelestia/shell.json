@@ -8,10 +8,12 @@
         "visualiser": {
             "autoHide": true,
             "blur": false,
-            "enabled": false,
+            "enabled": true,
             "rounding": 1,
-            "spacing": 1
-        }
+            "spacing": 1,
+            "centerGap": 0.2
+        },
+        "wallpaperEnabled": false
     },
     "bar": {
         "activeWindow": {
