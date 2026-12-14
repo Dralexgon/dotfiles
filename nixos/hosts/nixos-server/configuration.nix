@@ -144,6 +144,7 @@
     chromium # To let claude test the wiki
     firefox # To let claude test the wiki in Firefox too
     gh # To use git easier
+    python3 # Scripting and debugging (JSON from the Wifirst portal...)
   ];
 
   # NixOS release this host was installed with: keep it, even after upgrades
