@@ -10,7 +10,8 @@
 #
 # The player runs as the systemd user unit video-wallpaper.service, with a watcher: when the
 # Caelestia wallpaper changes to anything else (its wallpaper picker, a rice with an image...),
-# the video stops by itself.
+# the video stops by itself. In Caelestia's game mode the player stops too, to give its VRAM back to
+# the game, and Caelestia shows the first frame (the wallpaper looks frozen) until game mode ends.
 #
 # Usage:
 #   video-wallpaper set FILE   play FILE (mp4, webm, mkv, gif...) as the wallpaper
@@ -29,7 +30,7 @@ shell_json="${XDG_CONFIG_HOME:-$HOME/.config}/caelestia/shell.json"
 # the dotfiles), and only when the value changes.
 caelestia_wallpaper() {
   [ -f "$shell_json" ] || return 0
-  [ "$(jq '.background.wallpaperEnabled // true' "$shell_json")" = "$1" ] && return 0
+  [ "$(jq '.background.wallpaperEnabled | if . == null then true else . end' "$shell_json")" = "$1" ] && return 0
   local tmp
   tmp=$(mktemp) || return 1
   jq --indent 4 --argjson v "$1" '.background.wallpaperEnabled = $v' "$shell_json" > "$tmp" \
@@ -97,32 +98,59 @@ case "${1:-}" in
     ;;
   _run) # inside the unit
     video=$2 frame=$(realpath -m "$3")
+    player=
     # -p: pause while the wallpaper is hidden (fullscreen windows...); hwdec: decoded by the GPU;
     # panscan=1: fill the screen, cropping, like a "cover" wallpaper
-    mpvpaper -p -l background -o "no-audio loop hwdec=auto panscan=1.0 really-quiet" ALL "$video" &
-    player=$!
+    play() {
+      mpvpaper -p -l background -o "no-audio loop hwdec=auto panscan=1.0 really-quiet" ALL "$video" &
+      player=$!
+    }
+    halt() {
+      [ -n "$player" ] || return 0
+      kill "$player" 2>/dev/null
+      wait "$player" 2>/dev/null
+      player=
+    }
+    # Caelestia's game mode only lives in the shell's memory: ask its IPC (~40 ms)
+    game_mode() {
+      local exe
+      exe=$(command -v caelestia-shell) || exe=/run/current-system/sw/bin/caelestia-shell
+      [ "$("$exe" ipc call gameMode isEnabled 2>/dev/null)" = "true" ]
+    }
     # Caelestia's wallpaper back on before the player goes, so its frame is there when the video
     # disappears. Exit on TERM too: a trap that only kills the player keeps the loop going, and
     # `systemctl stop` (so `set`, killed by rice-picker's 30 s timeout) then hangs until
     # inotifywait times out
-    trap 'caelestia_wallpaper true; kill "$player" 2>/dev/null' EXIT
+    trap 'caelestia_wallpaper true; halt' EXIT
     trap 'exit 0' TERM INT
     mkdir -p "$(dirname "$caelestia_path")"
+    game_mode || play
     # caelestia may write its state a moment after `set` returns
     for _ in 1 2 3 4 5 6 7 8 9 10; do
       [ "$(current_wallpaper)" = "$frame" ] && break
       sleep 0.5
     done
-    # Caelestia's wallpaper off once the video is up (so no black flash): its window moves above
-    # the video, transparent, and the visualiser shows
-    caelestia_wallpaper false
-    while kill -0 "$player" 2>/dev/null; do
+    while :; do
       if [ "$(current_wallpaper)" != "$frame" ]; then
         rm -f "$state"
         exit 0
       fi
-      # wake on a change to Caelestia's state, or every 30 s to notice the player dying
-      inotifywait -qq -t 30 -e close_write,moved_to,create "$(dirname "$caelestia_path")" || true
+      if game_mode; then
+        # Game mode: no player, so its decoder and frames give their VRAM back. Caelestia shows
+        # the first frame instead: the wallpaper looks frozen
+        caelestia_wallpaper true
+        halt
+      else
+        # back from game mode: give the video a moment to show before Caelestia's frame goes
+        [ -n "$player" ] || { play; sleep 1; }
+        # the player died by itself
+        kill -0 "$player" 2>/dev/null || exit 1
+        # Caelestia's wallpaper off once the video is up (so no black flash): its window moves
+        # above the video, transparent, and the visualiser shows
+        caelestia_wallpaper false
+      fi
+      # wake on a change to Caelestia's state, or every 2 s to follow game mode
+      inotifywait -qq -t 2 -e close_write,moved_to,create "$(dirname "$caelestia_path")" || true
     done
     ;;
   *)
