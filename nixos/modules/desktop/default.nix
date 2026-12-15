@@ -27,7 +27,7 @@ let
   names = builtins.attrNames sessions;
 
   # Custom QML greeters, both in the "rice" theme that shows the one of the current rice:
-  # - predatoria (vampire): blood drips, Predatoria crest, bleeding password field, eyelids on login
+  # - predatoria (vampire): blood drips, Predatoria crest, bleeding password field, fangs biting shut on login
   # - petals: falling petals, a flower blooming behind the avatar, blossom password dots, petal
   #   burst on login (the twin of the petals lock screen, sharing its PetalShape.qml)
   # - adaptive: the current wallpaper with Caelestia's Material You colours, Material shapes,

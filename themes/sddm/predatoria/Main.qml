@@ -29,15 +29,15 @@ Rectangle {
         if (busy) return;
         busy = true;
         message.text = "";
-        lids.close();
-        // Authenticate only once the eyelids are fully shut: a successful
+        jaws.close();
+        // Authenticate only once the jaws have bitten shut: a successful
         // login tears the greeter down instantly, cutting the animation.
         loginDelay.restart();
     }
 
     Timer {
         id: loginDelay
-        interval: 850 // lid animation (700 ms) + a short beat in the dark
+        interval: 900 // bite (600 ms) + jolt (180 ms) + a short beat in the dark
         onTriggered: sddm.login(root.userAt(root.userIndex), pw.text, root.sessionIndex)
     }
 
@@ -64,12 +64,12 @@ Rectangle {
             root.busy = false;
             pw.text = "";
             message.text = config.LoginFailed || "The blood rejects you.";
-            lids.open();
+            jaws.open();
             wound.bleed();
             shake.restart();
             pw.forceActiveFocus();
         }
-        function onLoginSucceeded() { lids.close(); }
+        function onLoginSucceeded() { jaws.close(); }
     }
 
     // ---------- background ----------
@@ -348,36 +348,58 @@ Rectangle {
         }
     }
 
-    // ---------- eyelids: close with a bloody rim while logging in ----------
+    // ---------- fangs: the jaws bite shut while logging in ----------
     Item {
-        id: lids
+        id: jaws
         anchors.fill: parent
-        property real shut: 0 // 0 open, 1 closed
-        Behavior on shut { NumberAnimation { duration: 700; easing.type: Easing.InOutCubic } }
-        function close() { shut = 1; }
-        function open() { shut = 0; }
+        property real shut: 0 // 0 open (jaws off screen), 1 bitten shut
+        transform: Translate { id: jolt }
 
-        Rectangle {
-            width: parent.width
-            height: parent.height / 2 + 60 * root.u
-            y: -height + lids.shut * (parent.height / 2 + 60 * root.u)
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#000000" }
-                GradientStop { position: 0.85; color: "#0A0002" }
-                GradientStop { position: 0.95; color: "#5C0A14" }
-                GradientStop { position: 1.0; color: "#D3203C" }
-            }
+        function close() {
+            if (shut === 1 && !bite.running) return;
+            unbite.stop();
+            bite.restart();
         }
-        Rectangle {
+        function open() {
+            bite.stop();
+            jolt.y = 0;
+            unbite.restart();
+        }
+
+        // slow menace, then the snap, then the jolt of the teeth meeting
+        SequentialAnimation {
+            id: bite
+            NumberAnimation { target: jaws; property: "shut"; to: 1; duration: 600; easing.type: Easing.InQuart }
+            NumberAnimation { target: jolt; property: "y"; to: 7 * root.u; duration: 40; easing.type: Easing.OutQuad }
+            NumberAnimation { target: jolt; property: "y"; to: -4 * root.u; duration: 60; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: jolt; property: "y"; to: 0; duration: 80; easing.type: Easing.OutQuad }
+        }
+        NumberAnimation { id: unbite; target: jaws; property: "shut"; to: 0; duration: 550; easing.type: Easing.OutCubic }
+
+        Rectangle { // inside of the mouth, behind the teeth once they meet
+            anchors.centerIn: parent
             width: parent.width
-            height: parent.height / 2 + 60 * root.u
-            y: parent.height - lids.shut * (parent.height / 2 + 60 * root.u)
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#D3203C" }
-                GradientStop { position: 0.05; color: "#5C0A14" }
-                GradientStop { position: 0.15; color: "#0A0002" }
-                GradientStop { position: 1.0; color: "#000000" }
-            }
+            height: lower.toothLen + 20 * root.u
+            color: "#050001"
+            opacity: Math.max(0, (jaws.shut - 0.9) * 10)
+        }
+        Jaw { // lower jaw: gum line ends half a tooth under the centre
+            id: lower
+            upper: false
+            u: root.u
+            width: parent.width
+            jawHeight: parent.height / 2 + 20 * root.u
+            readonly property real shutY: parent.height / 2 + toothLen / 2 - gum
+            y: parent.height + jaws.shut * (shutY - parent.height)
+        }
+        Jaw { // upper jaw on top, so its fangs sink over the lower one
+            id: upperJaw
+            upper: true
+            u: root.u
+            width: parent.width
+            jawHeight: parent.height / 2 + 20 * root.u
+            readonly property real shutY: parent.height / 2 - toothLen / 2 - gum
+            y: -height + jaws.shut * (shutY + height)
         }
     }
 
