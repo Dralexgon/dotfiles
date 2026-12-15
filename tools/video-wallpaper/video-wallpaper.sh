@@ -11,7 +11,8 @@
 # The player runs as the systemd user unit video-wallpaper.service, with a watcher: when the
 # Caelestia wallpaper changes to anything else (its wallpaper picker, a rice with an image...),
 # the video stops by itself. In Caelestia's game mode the player stops too, to give its VRAM back to
-# the game, and Caelestia shows the first frame (the wallpaper looks frozen) until game mode ends.
+# the game; Caelestia's background window is gone then too (background-gamemode.patch in
+# nixos/modules/desktop/caelestia), so Hyprland's plain background shows until game mode ends.
 #
 # Usage:
 #   video-wallpaper set FILE   play FILE (mp4, webm, mkv, gif...) as the wallpaper
@@ -136,9 +137,9 @@ case "${1:-}" in
         exit 0
       fi
       if game_mode; then
-        # Game mode: no player, so its decoder and frames give their VRAM back. Caelestia shows
-        # the first frame instead: the wallpaper looks frozen
-        caelestia_wallpaper true
+        # Game mode: no player, so its decoder and frames give their VRAM back. Caelestia's
+        # background is gone too (background-gamemode.patch): wallpaperEnabled stays off, so it
+        # comes back transparent above the video when game mode ends
         halt
       else
         # back from game mode: give the video a moment to show before Caelestia's frame goes

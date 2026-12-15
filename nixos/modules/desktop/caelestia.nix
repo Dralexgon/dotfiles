@@ -29,10 +29,13 @@ let
   # fails and so does the build, rather than shipping a broken lock screen.
   # launcher-icons-nocache.patch: launcher app icons skip the QML image cache, so an icon theme change
   # (config/caelestia/scripts/apply-scheme.sh) shows at once instead of after the cached icons expire.
+  # background-gamemode.patch: in game mode the background window goes away (wallpaper, visualiser,
+  # desktop clock) to give its VRAM back to the game; it comes back when game mode ends.
   caelestia-shell = inputs.caelestia-shell.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [
       ./caelestia/lock/lock-petals.patch
       ./caelestia/launcher-icons-nocache.patch
+      ./caelestia/background-gamemode.patch
     ];
     postPatch = (old.postPatch or "") + ''
       cp ${./caelestia/lock/PetalShape.qml} modules/lock/PetalShape.qml
