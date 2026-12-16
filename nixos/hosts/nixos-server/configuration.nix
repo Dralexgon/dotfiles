@@ -101,6 +101,10 @@
     "flakes"
   ];
 
+  # VS Code / VSCodium Remote-SSH: the editor downloads its own server (a prebuilt Node) into
+  # ~/.vscode-server or ~/.vscodium-server, which needs a /lib64 loader and the usual libs.
+  programs.nix-ld.enable = true;
+
   # playit.gg tunnel, so the Minecraft server is reachable from outside
   systemd.services.alex-playit-gg = {
     description = "playit.gg tunnel";

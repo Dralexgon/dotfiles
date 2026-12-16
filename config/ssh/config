@@ -5,3 +5,9 @@ Host ssh.cri.epita.fr
     # GSSAPIAuthentication yes
     # GSSAPIDelegateCredentials yes
     # IdentitiesOnly yes
+
+# The home server, through Tailscale (works from anywhere; the cable is 10.42.0.157).
+# `ssh server`, and the host to pick in VS Code / VSCodium Remote-SSH.
+Host server nixos-server
+    HostName 100.98.137.62
+    User alex
