@@ -145,6 +145,7 @@
     firefox # To let claude test the wiki in Firefox too
     gh # To use git easier
     python3 # Scripting and debugging (JSON from the Wifirst portal...)
+    imagemagick # `magick` for wholmund-combat's tools/card-art.py (the editor's Claude tab paints card art)
   ];
 
   # NixOS release this host was installed with: keep it, even after upgrades
