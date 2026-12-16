@@ -65,9 +65,9 @@ nixosConfigurations."nixos-tower-RX9070XT" = nixpkgs.lib.nixosSystem {
 
 ### OneDrive
 
-- [ ] Write `config/onedrive/sync_list` (one OneDrive path per line, `/` = from the root, `!` = exclude) and symlink it to `~/.config/onedrive/sync_list`
-- [ ] First sync : `onedrive --sync --resync --dry-run` to check what gets downloaded, then without `--dry-run` (needed after every `sync_list` change)
-- [ ] Restart the service with `systemctl --user restart onedrive@onedrive` : the current one started before the login and stays idle
+- [x] Write `config/onedrive/sync_list` (one OneDrive path per line, `/` = from the root, `!` = exclude) and symlink it to `~/.config/onedrive/sync_list` (not needed: the tower syncs everything, so no file, see `nixos/core.nix`; a selective list would go in `~/dotfiles-private`. The server's upload-only list is in `dotfiles-private/nixos/database.nix`)
+- [x] First sync : `onedrive --sync --resync --dry-run` to check what gets downloaded, then without `--dry-run` (needed after every `sync_list` change) (done 2026-12-17 on the tower and the server)
+- [x] Restart the service with `systemctl --user restart onedrive@onedrive` : the current one started before the login and stays idle (active and syncing on both machines)
 
 ### rgbfx
 
