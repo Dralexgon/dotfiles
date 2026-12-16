@@ -141,7 +141,7 @@ in
     zenity # GTK dialogs from scripts (e.g. a folder picker)
 
     # 2 discord clients for multiple accounts
-    # discord
+    discord
     vesktop
     # Discord in a Tauri (Rust + system webview) shell, lighter than Electron.
     # nixpkgs' webkitgtk 2.54.1 enables USE_VULKAN without volk and fails to configure,
