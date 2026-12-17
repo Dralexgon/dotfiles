@@ -22,7 +22,7 @@
     # Modules: comment a line out to disable it (or use `nixcfg`)
     # ./../../modules/gpu/amd.nix
     # ./../../modules/gpu/nvidia.nix
-    # ./../../modules/auto-update.nix
+    ./../../modules/auto-update.nix
     # ./../../modules/boot-animation.nix
     # ./../../modules/cursors.nix
 

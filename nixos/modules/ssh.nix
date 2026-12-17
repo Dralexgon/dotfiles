@@ -7,7 +7,10 @@
     enable = true;
     ports = [ 22 ];
     settings = {
-      PasswordAuthentication = true;
+      # Keys only (~/.ssh/authorized_keys). Test after a change, from another terminal:
+      # `ssh -o PubkeyAuthentication=no server` must be refused
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
       AllowUsers = null; # Allows all users by default. Can be [ "user1" "user2" ]
       UseDns = true;
       X11Forwarding = false;
@@ -15,7 +18,7 @@
     };
   };
 
-  # Bans IPs after repeated failed SSH logins (password login is allowed above)
+  # Bans IPs after repeated failed SSH logins
   services.fail2ban.enable = true;
 
   environment.systemPackages = with pkgs; [
