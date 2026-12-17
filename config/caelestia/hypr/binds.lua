@@ -45,10 +45,11 @@ hl.bind("SUPER + ALT + C",
     { description = "Claude Code" })
 
 -- SUPER + CTRL + C: the same, but Claude Code on nixos-server (in its ~/dotfiles), over SSH through the
--- tailnet (100.98.137.62, so it also works away from the cable). A remote shell stays open after Claude exits
+-- tailnet (100.98.137.62, so it also works away from the cable). A remote shell stays open after Claude exits.
+-- config/kitty/claude-server.conf on top adds a teal frame inside the window, to tell it from the tower's
 hl.bind("SUPER + CTRL + C",
     hl.dsp.exec_cmd(
-        [[kitty --class claude --title "claude @ server" --config ~/.config/kitty/kitty.conf --config ~/.config/kitty/claude.conf ssh -t alex@100.98.137.62 "cd ~/dotfiles && claude; exec bash -l"]]),
+        [[kitty --class claude --title "claude @ server" --config ~/.config/kitty/kitty.conf --config ~/.config/kitty/claude.conf --config ~/.config/kitty/claude-server.conf ssh -t alex@100.98.137.62 "cd ~/dotfiles && claude; exec bash -l"]]),
     { description = "Claude Code (server)" })
 
 -- No transparency for the Claude window: overrides Caelestia's 0.95 opacity on every window (active / inactive).

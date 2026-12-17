@@ -49,6 +49,7 @@ Steps:
      into \$HOME (bash -> ~/.bashrc, ssh -> ~/.ssh/config,
      clang-format -> ~/.clang-format,
      opencode/opencode.json -> ~/.config/opencode/opencode.json,
+     claude/statusline.sh -> ~/.claude/statusline.sh,
      others -> ~/.config/<name>), offering
      to back up existing files first.
 
@@ -931,6 +932,7 @@ dotfile_links() {
 		ssh) DOTFILE_LINKS=("ssh/config|$HOME/.ssh/config") ;; # never the keys
 		clang-format) DOTFILE_LINKS=("clang-format/clang-format|$HOME/.clang-format") ;;
 		opencode) DOTFILE_LINKS=("opencode/opencode.json|$HOME/.config/opencode/opencode.json") ;; # not service.json (password)
+		claude) DOTFILE_LINKS=("claude/statusline.sh|$HOME/.claude/statusline.sh") ;; # statusLine in ~/.claude/settings.json
 		*) DOTFILE_LINKS=("$1|$HOME/.config/$1") ;;
 	esac
 }
