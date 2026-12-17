@@ -8,10 +8,10 @@
         "visualiser": {
             "autoHide": true,
             "blur": false,
+            "centerGap": 0.2,
             "enabled": true,
             "rounding": 1,
-            "spacing": 1,
-            "centerGap": 0.2
+            "spacing": 1
         },
         "wallpaperEnabled": false
     },
