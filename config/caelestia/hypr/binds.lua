@@ -51,12 +51,22 @@ hl.bind("SUPER + CTRL + C",
         [[kitty --class claude --title "claude @ server" --config ~/.config/kitty/kitty.conf --config ~/.config/kitty/claude.conf ssh -t alex@100.98.137.62 "cd ~/dotfiles && claude; exec bash -l"]]),
     { description = "Claude Code (server)" })
 
--- No transparency for the Claude window: overrides Caelestia's 0.95 opacity on every window (active / inactive)
+-- No transparency for the Claude window: overrides Caelestia's 0.95 opacity on every window (active / inactive).
+-- Caelestia's rule matches `fullscreen = false`, which makes it dynamic: Hyprland re-applies it whenever the
+-- window state changes (kitty's maximize request right after mapping, focus...), after our static class rule,
+-- so the window randomly ended up at 0.95. Matching `fullscreen = false` here too makes this rule dynamic as
+-- well, re-applied in the same pass and after Caelestia's, so it always wins
+hl.window_rule({
+    match = {
+        class = "^(claude)$",
+        fullscreen = false
+    },
+    opacity = "1.0 override"
+})
 hl.window_rule({
     match = {
         class = "^(claude)$"
     },
-    opacity = "1.0 override",
     no_blur = true,
     fullscreen_state = 0 -- like the kitty rule below: kitty asks to be maximized
 })
