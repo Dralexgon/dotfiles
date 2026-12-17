@@ -12,6 +12,11 @@ lib.mkIf (lib.elem "hyprland" config.desktop.enabled || lib.elem "caelestia" con
   };
   i18n.inputMethod.enable = false; # disable a notif
 
+  # Polkit authentication agent: the password prompt for privileged actions from GUI apps
+  # (GNOME Disks, nixcfg...). Without one, udisks & co just answer "Not authorized".
+  systemd.packages = [ pkgs.hyprpolkitagent ];
+  systemd.user.services.hyprpolkitagent.wantedBy = [ "graphical-session.target" ];
+
   # Screen sharing and gtk apps support
   xdg.portal.enable = true;
   xdg.portal.extraPortals = with pkgs; [
