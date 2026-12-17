@@ -1298,13 +1298,7 @@ impl App {
     }
 
     fn build(&mut self) {
-        let cmd: Vec<String> = if cfg::has_nh() {
-            ["nh", "os", "build"].map(String::from).into_iter().chain(cfg::nh_args(&self.host)).collect()
-        } else {
-            let attr = format!("{}#nixosConfigurations.{}.config.system.build.toplevel", posix(&DOTFILES), self.host);
-            ["nix", "build", "--no-link"].map(String::from).into_iter().chain(cfg::flake_args(&self.host)).chain([attr]).collect()
-        };
-        self.run_command(cmd, "build");
+        self.run_command(build_cmd(&self.host), "build");
     }
 
     fn ask_rebuild(&mut self) {
@@ -1312,16 +1306,7 @@ impl App {
             let msg = format!("This machine is {}, not {}: use Build (b) to test it instead.", self.hostname, self.host);
             return self.toast("", msg, Severity::Error, 5);
         }
-        let cmd: Vec<String> = if cfg::has_nh() {
-            ["nh", "os", "switch"].map(String::from).into_iter().chain(cfg::nh_args(&self.host)).collect()
-        } else {
-            ["sudo", "nixos-rebuild", "switch"]
-                .map(String::from)
-                .into_iter()
-                .chain(cfg::flake_args(&self.host))
-                .chain(["--flake".into(), format!("{}#{}", posix(&DOTFILES), self.host)])
-                .collect()
-        };
+        let cmd = switch_cmd(&self.host);
         let question = format!("Run {} for {}?", cmd[..3].join(" "), self.host);
         self.modal = Some(Modal::Confirm { question: vec![vec![plain(question)]], purpose: ConfirmFor::Run { cmd, what: "rebuild" } });
     }
@@ -2200,6 +2185,55 @@ fn keybind_row(t: &Theme, bind: &Bind) -> Spans {
         row.push(span(note, t.dim().add_modifier(Modifier::ITALIC)));
     }
     row
+}
+
+/// The command of Build (b): `nh os build`, or `nix build` of the toplevel without nh.
+pub fn build_cmd(host: &str) -> Vec<String> {
+    if cfg::has_nh() {
+        ["nh", "os", "build"].map(String::from).into_iter().chain(cfg::nh_args(host)).collect()
+    } else {
+        let attr = format!("{}#nixosConfigurations.{host}.config.system.build.toplevel", posix(&DOTFILES));
+        ["nix", "build", "--no-link"].map(String::from).into_iter().chain(cfg::flake_args(host)).chain([attr]).collect()
+    }
+}
+
+/// The command of Switch (r): `nh os switch`, or `sudo nixos-rebuild switch` without nh.
+pub fn switch_cmd(host: &str) -> Vec<String> {
+    if cfg::has_nh() {
+        ["nh", "os", "switch"].map(String::from).into_iter().chain(cfg::nh_args(host)).collect()
+    } else {
+        ["sudo", "nixos-rebuild", "switch"]
+            .map(String::from)
+            .into_iter()
+            .chain(cfg::flake_args(host))
+            .chain(["--flake".into(), format!("{}#{host}", posix(&DOTFILES))])
+            .collect()
+    }
+}
+
+/// `nixcfg --switch [HOST]` / `nixcfg --build [HOST]`: Switch (r) or Build (b)
+/// started from outside, without the confirmation (the flag is one). Runs as a
+/// job of nixcfg's session, in the background (see window::run_job), and
+/// returns the command's exit code.
+pub fn cli_rebuild(switch: bool, host: Option<&str>) -> i32 {
+    let flag = if switch { "--switch" } else { "--build" };
+    let hostname = cfg::hostname();
+    let host = host.unwrap_or(&hostname);
+    let hosts = cfg::list_hosts();
+    if !hosts.iter().any(|h| h == host) {
+        eprintln!("nixcfg {flag}: no host {host} in {} (hosts: {})", cfg::display_path(&DOTFILES.join("nixos/hosts")), hosts.join(", "));
+        return 2;
+    }
+    if switch && host != hostname {
+        eprintln!("nixcfg --switch: this machine is {hostname}, not {host}: use --build {host} to test it instead.");
+        return 2;
+    }
+    if let Some(running) = cfg::running_rebuild() {
+        eprintln!("nixcfg {flag}: a build is already running ({running}), not starting another one.");
+        return 1;
+    }
+    let cmd = if switch { switch_cmd(host) } else { build_cmd(host) };
+    window::run_job(if switch { "switch" } else { "build" }, &cmd)
 }
 
 pub fn shell_quote(s: &str) -> String {

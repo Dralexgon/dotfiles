@@ -38,6 +38,14 @@ fn main() {
         let ok = args.get(1).is_some_and(|name| theme::set_theme_cli(name, args.get(2).map(String::as_str)));
         std::process::exit(if ok { 0 } else { 2 });
     }
+    // nixcfg --switch [HOST] / nixcfg --build [HOST]: Switch (r) / Build (b) from outside (see app.rs)
+    if let Some(flag @ ("--switch" | "--build")) = args.first().map(String::as_str) {
+        if args.len() > 2 || args.get(1).is_some_and(|h| h.starts_with('-')) {
+            eprintln!("usage: nixcfg {flag} [HOST]");
+            std::process::exit(2);
+        }
+        std::process::exit(app::cli_rebuild(flag == "--switch", args.get(1).map(String::as_str)));
+    }
     // nixcfg --run LABEL -- CMD... / nixcfg --job LABEL LOG STATUS -- CMD... (see window.rs)
     if let (Some(mode), Some(sep)) = (args.first(), args.iter().position(|a| a == "--")) {
         let (head, cmd) = (&args[1..sep], &args[sep + 1..]);
@@ -57,6 +65,9 @@ fn main() {
         println!("  --dump        print what nixcfg reads and every edit it can make, as JSON");
         println!("  --run LABEL -- CMD...  run CMD in nixcfg's tmux session, without showing it, mirror its output");
         println!("                here and exit with its code: lets scripts and agents show their builds");
+        println!("  --switch [HOST]  Switch (r) without asking, as a --run job: HOST defaults to this machine,");
+        println!("                the only one it can switch");
+        println!("  --build [HOST]   Build (b) the same way, for any host");
         println!("  --set-theme caelestia|terminal [TTY]  choose the theme (t, or Alt+T in the session), recolor TTY");
         return;
     }

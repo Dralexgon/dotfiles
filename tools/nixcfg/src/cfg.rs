@@ -376,6 +376,29 @@ pub fn has_caelestia_dots() -> bool {
     which("caelestia").is_some() && state.join("caelestia/dots-state.json").is_file()
 }
 
+/// A system build or switch running on this machine (`nh os ...`, `nixos-rebuild ...`,
+/// or nixcfg's `nix build` of a toplevel), as its command line, so that
+/// `nixcfg --switch/--build` never starts a second one.
+pub fn running_rebuild() -> Option<String> {
+    for entry in fs::read_dir("/proc").ok()?.flatten() {
+        let Ok(raw) = fs::read(entry.path().join("cmdline")) else { continue };
+        let argv: Vec<String> = raw.split(|&b| b == 0).filter(|a| !a.is_empty()).map(|a| String::from_utf8_lossy(a).into_owned()).collect();
+        let Some(first) = argv.first() else { continue };
+        let name = first.rsplit('/').next().unwrap_or(first).trim_start_matches('.').trim_end_matches("-wrapped");
+        let verb = |i: usize| argv.get(i).is_some_and(|a| ["switch", "boot", "test", "build"].contains(&a.as_str()));
+        let found = match name {
+            "nh" => argv.get(1).is_some_and(|a| a == "os") && verb(2),
+            "nixos-rebuild" | "nixos-rebuild-ng" => argv[1..].iter().any(|a| ["switch", "boot", "test", "build"].contains(&a.as_str())),
+            "nix" => argv.get(1).is_some_and(|a| a == "build") && argv.iter().any(|a| a.ends_with(".config.system.build.toplevel")),
+            _ => false,
+        };
+        if found {
+            return Some(argv.join(" "));
+        }
+    }
+    None
+}
+
 pub fn nh_args(host: &str) -> Vec<String> {
     let mut args = vec![posix(&DOTFILES), "--hostname".into(), host.into()];
     args.extend(flake_args(host));

@@ -250,6 +250,14 @@ while an update or rebuild runs).
   showing nixcfg's window (open it to watch); its output is also copied to
   the caller, which exits with the command's code. Stopping the caller doesn't stop the command: close it
   with `tmux -L nixcfg kill-window -t nixcfg:LABEL`.
+- `nixcfg --switch [HOST]` and `nixcfg --build [HOST]` are Switch (`r`) and
+  Build (`b`) started from outside, without the confirmation: the same
+  command (`nh os switch|build` with nixcfg's arguments), run like a `--run`
+  job (`switch` / `build` window, in the background, output mirrored, the
+  command's exit code). HOST defaults to this machine; `--switch` refuses
+  any other host, like `r`. Both refuse to start while a system build
+  already runs (`nh os …`, `nixos-rebuild …`). `sudo` asks in nixcfg's
+  window: open it (`SUPER + I`) to type the password.
 
 ### Startup speed
 
@@ -313,7 +321,7 @@ marked with the `@nixcfg_running` option while it runs). It calls
 
 ## Files
 
-- `src/main.rs`: the command line (`--foreground`, `--dump`).
+- `src/main.rs`: the command line (`--foreground`, `--dump`, `--run`, `--switch`, `--build`).
 - `src/app.rs`: the app ([Ratatui](https://ratatui.rs/)): tabs, dialogs, keys and mouse.
 - `src/widgets.rs`: its lists and text input.
 - `src/cfg.rs`: the hosts, modules, groups and what each host turns on; the Nix check.
