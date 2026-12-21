@@ -75,8 +75,8 @@ case "${1:-}" in
     video=$(realpath -e "$2") || exit 1
     frame=$(frame_of "$video") || { echo "video-wallpaper: can't read a frame of $video" >&2; exit 1; }
     stop # before the wallpaper change, or the old watcher would see it
-    # -N: a bright frame must not flip the scheme to light (same as rice-picker)
-    caelestia wallpaper -N -f "$frame" || exit 1
+    # --no-smart: a bright frame must not flip the scheme to light (same as rice-picker)
+    caelestia wallpaper set --no-smart "$frame" || exit 1
     mkdir -p "$state_dir"
     printf '%s\n' "$video" > "$state"
     start "$video" "$frame"

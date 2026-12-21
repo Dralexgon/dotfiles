@@ -7,7 +7,8 @@ My [Caelestia](https://github.com/caelestia-dots) + Hyprland setup. `install.sh`
 |---|---|---|
 | `shell.json` | shell settings (bar, launcher, dashboard...) | Caelestia shell |
 | `monitors/<output>/shell.json` | per-monitor overrides of `shell.json` | Caelestia shell |
-| `cli.json` | CLI settings: icon themes, the scheme post-hook, the `chat` toggle (SUPER + D) | `caelestia` CLI |
+| `config.json` | CLI settings: icon themes, the scheme post-hook | `caelestia` CLI (caelestia-lib) |
+| `cli.json` | the `chat` toggle (SUPER + D) | Caelestia's Hyprland config (`hypr/utils/functions.lua`) |
 | `user-config.fish` | fish additions (`rice <name>`) | Caelestia's fish config |
 | `hypr-vars.lua` | overrides of Caelestia's `kb*` / app variables (`~/.config/hypr/variables.lua`) | Caelestia's `hyprland.lua` |
 | `hypr-user.lua` | my Hyprland config: only `require`s the modules below | Caelestia's `hyprland.lua` |
@@ -17,8 +18,8 @@ My [Caelestia](https://github.com/caelestia-dots) + Hyprland setup. `install.sh`
 | `hypr/plugins.lua` | cursortrail, windowfx, cursorfx, hyprliquid, hyprexpo / hyprtasking (`tools/hypr-*`) | `hypr-user.lua` |
 | `hypr/rices.lua` | the Hyprland side of the rices: `set_rice()`, SUPER + SHIFT + R | `hypr-user.lua` |
 | `rices/` | one JSON file per rice, and their wallpapers ([README](rices/README.md)) | `hypr/rices.lua`, `tools/rice-picker` |
-| `schemes/` | fixed colour schemes (petals, vampire) | copied into caelestia-cli by `nixos/modules/desktop/caelestia.nix` |
-| `scripts/apply-scheme.sh` | scheme post-hook: icon theme, GTK / Qt colour scheme, Nautilus restart. Logs to `~/.local/state/caelestia/apply-scheme.log` | `cli.json` |
+| `schemes/` | fixed colour schemes (petals, vampire) | read by caelestia-lib from `~/.config/caelestia/schemes` |
+| `scripts/apply-scheme.sh` | scheme post-hook: icon theme, GTK / Qt colour scheme, Nautilus restart. Logs to `~/.local/state/caelestia/apply-scheme.log` | `config.json` |
 | `scripts/recolor-folders.py` | recolours the Yaru folders to the scheme's primary (`caelestia-recolor-folders`) | built by `caelestia.nix` |
 | `scripts/restart-nautilus.py` | restarts Nautilus and puts its windows back | `apply-scheme.sh` |
 

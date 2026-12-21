@@ -6,7 +6,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.services
+import Caelestia.Scheme
 import qs.modules.lock
 
 Item {
@@ -167,8 +167,8 @@ Item {
                     opacity: slot.shown ? 1 - slot.myWilt : 0
                     colour: {
                         const p = Colours.palette;
-                        const c = slot.outer ? p.m3secondary : p.m3primary;
-                        return Qt.tint(c, Qt.alpha(p.m3outline, slot.myWilt * 0.9));
+                        const c = slot.outer ? p.secondary : p.primary;
+                        return Qt.tint(c, Qt.alpha(p.outline, slot.myWilt * 0.9));
                     }
 
                     Behavior on scale {

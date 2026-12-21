@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Caelestia's scheme post-hook (cli.json): icon theme, GTK / Qt colour scheme, Nautilus restart.
+# Caelestia's scheme post-hook (config.json): icon theme, GTK / Qt colour scheme, Nautilus restart.
 # Log in ~/.local/state/caelestia/apply-scheme.log, trimmed to its last 500 lines
 log="$HOME/.local/state/caelestia/apply-scheme.log"
 mkdir -p "${log%/*}"
@@ -7,21 +7,27 @@ mkdir -p "${log%/*}"
 exec >>"$log" 2>&1
 echo "--- $(date) hook ran ---"
 
-scheme_out=$(caelestia scheme get 2>&1)
+# caelestia passes the scheme to the hook as SCHEME_MODE and SCHEME_COLOURS (JSON, hex without #);
+# run by hand, read the current scheme from caelestia's state file instead
+read -r theme mode primary < <(python3 - <<'EOF'
+import json, os, sys, colorsys
 
-read -r theme mode primary < <(python3 - "$scheme_out" <<'EOF'
-import re, sys, colorsys
+if os.environ.get("SCHEME_COLOURS"):
+    colours = json.loads(os.environ["SCHEME_COLOURS"])
+    mode = os.environ.get("SCHEME_MODE", "dark")
+else:
+    try:
+        state = json.load(open(os.path.expanduser("~/.local/state/caelestia/scheme.json")))
+    except (OSError, ValueError) as e:
+        print(f"no SCHEME_COLOURS and can't read scheme.json: {e}", file=sys.stderr)
+        sys.exit(1)
+    colours, mode = state.get("colours", {}), state.get("mode", "dark")
 
-text = re.sub(r"\x1b\[[0-9;]*m", "", sys.argv[1])  # strip color codes if any
-
-m_mode = re.search(r"^\s*Mode:\s*(\w+)", text, re.M)
-m_primary = re.search(r"^\s*primary:\s*#?([0-9a-fA-F]{6})\s*$", text, re.M)
-if not m_primary:
-    print("could not parse primary from caelestia scheme get", file=sys.stderr)
+primary = colours.get("primary", "").lstrip("#")
+if len(primary) != 6:
+    print("no primary colour in the scheme", file=sys.stderr)
     sys.exit(1)
-
-mode = m_mode.group(1).lower() if m_mode else "dark"
-primary = m_primary.group(1)
+mode = mode.lower()
 rgb = tuple(int(primary[i:i+2], 16) for i in (0, 2, 4))
 
 def hue(c):

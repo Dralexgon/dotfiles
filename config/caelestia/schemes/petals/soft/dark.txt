@@ -1,8 +1,9 @@
-primary_paletteKeyColor E88AB4
-secondary_paletteKeyColor C98AA6
-tertiary_paletteKeyColor D49AC8
-neutral_paletteKeyColor 231A1F
-neutral_variant_paletteKeyColor 2E2228
+primaryPaletteKeyColour E88AB4
+secondaryPaletteKeyColour C98AA6
+tertiaryPaletteKeyColour D49AC8
+neutralPaletteKeyColour 231A1F
+neutralVariantPaletteKeyColour 2E2228
+errorPaletteKeyColour de3730
 background 1A1318
 onBackground F6E8EF
 surface 1A1318

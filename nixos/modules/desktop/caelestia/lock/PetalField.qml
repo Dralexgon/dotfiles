@@ -7,7 +7,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.services
+import Caelestia.Scheme
 
 Item {
     id: root
@@ -36,7 +36,7 @@ Item {
 
     function palette(): list<color> {
         const p = Colours.palette;
-        return [p.m3primary, p.m3primary, p.m3secondary, p.m3tertiary, p.m3onPrimaryContainer];
+        return [p.primary, p.primary, p.secondary, p.tertiary, p.onPrimaryContainer];
     }
 
     function pickColour(): color {

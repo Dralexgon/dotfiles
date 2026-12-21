@@ -1,12 +1,13 @@
---- a/modules/background/Background.qml	2026-12-15 01:34:10.242598831 +0100
-+++ b/modules/background/Background.qml	2026-12-15 01:34:10.259547680 +0100
-@@ -4,12 +4,15 @@
- import Quickshell
+--- a/modules/background/Background.qml	2026-12-22 00:31:10.158045362 +0100
++++ b/modules/background/Background.qml	2026-12-22 00:31:10.193168389 +0100
+@@ -5,13 +5,16 @@
  import Quickshell.Wayland
  import Caelestia.Config
+ import Caelestia.Services
 +import Caelestia.State
  import qs.components
  import qs.components.containers
+ import qs.components.widgets
  import qs.services
  
  Variants {

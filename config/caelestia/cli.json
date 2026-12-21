@@ -1,11 +1,4 @@
 {
-    "theme": {
-        "enableGtk": true,
-        "enableQt": true,
-        "iconThemeLight": "Caelestia",
-        "iconThemeDark": "Caelestia-dark",
-        "postHook": "~/.config/caelestia/scripts/apply-scheme.sh"
-    },
     "toggles": {
         "communication": {
             "discord": {
@@ -30,7 +23,7 @@
                 "command": [
                     "sh",
                     "-c",
-                    "if command -v discord >/dev/null; then exec discord; elif command -v vesktop >/dev/null; then exec vesktop; elif command -v Dorion >/dev/null; then exec Dorion; else caelestia shell toaster error 'Super + D' 'None of discord, vesktop or Dorion is installed' error; fi"
+                    "if command -v discord >/dev/null; then exec discord; elif command -v vesktop >/dev/null; then exec vesktop; elif command -v Dorion >/dev/null; then exec Dorion; else caelestia shell ipc toaster error 'Super + D' 'None of discord, vesktop or Dorion is installed' error; fi"
                 ],
                 "move": true
             }

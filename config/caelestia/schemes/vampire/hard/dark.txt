@@ -1,8 +1,9 @@
-primary_paletteKeyColor 8A0012
-secondary_paletteKeyColor 5C0A14
-tertiary_paletteKeyColor 6E1A2A
-neutral_paletteKeyColor 1F1214
-neutral_variant_paletteKeyColor 2A171A
+primaryPaletteKeyColour 8A0012
+secondaryPaletteKeyColour 5C0A14
+tertiaryPaletteKeyColour 6E1A2A
+neutralPaletteKeyColour 1F1214
+neutralVariantPaletteKeyColour 2A171A
+errorPaletteKeyColour c8553a
 background 0A0506
 onBackground EFE3E4
 surface 050304

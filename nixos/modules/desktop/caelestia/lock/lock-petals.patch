@@ -15,9 +15,9 @@ diff -ru a/modules/lock/center/InputField.qml b/modules/lock/center/InputField.q
              anchors.centerIn: parent
              implicitSize: charList.implicitHeight * 1.5
 -            shape: root.shapeQueue[char.index % root.shapeQueue.length] ?? MaterialShape.Circle
--            color: Colours.palette.m3onSurface
+-            color: Colours.palette.onSurface
 +            shape: Colours.scheme === "petals" ? [MaterialShape.Clover4Leaf, MaterialShape.Heart, MaterialShape.Clover8Leaf][char.index % 3] : (root.shapeQueue[char.index % root.shapeQueue.length] ?? MaterialShape.Circle)
-+            color: Colours.scheme === "petals" ? Colours.palette.m3primary : Colours.palette.m3onSurface
++            color: Colours.scheme === "petals" ? Colours.palette.primary : Colours.palette.onSurface
  
              opacity: root.showPassword ? 0 : 1
  

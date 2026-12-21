@@ -15,13 +15,9 @@ let
   # Preferred overview, but it often lags behind Hyprland. A failed build leaves lib/ empty instead of
   # failing the system build, and hypr/plugins.lua then falls back to hyprexpo. It is retried whenever
   # nixpkgs updates it (or Hyprland).
-  # caelestia-cli only reads schemes from its own data dir, so our schemes (config/caelestia/schemes) are
-  # copied into it. The package has its own patchPhase, which skips postPatch, hence appending to it.
-  caelestia-cli = inputs.caelestia-cli.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-    patchPhase = (old.patchPhase or "") + ''
-      cp -r ${../../../config/caelestia/schemes}/. src/caelestia/data/schemes/
-    '';
-  });
+  # Our schemes (config/caelestia/schemes) need no patch: caelestia-lib reads custom schemes from
+  # ~/.config/caelestia/schemes, which is that folder through the ~/.config/caelestia symlink.
+  caelestia-cli = inputs.caelestia-cli.packages.${pkgs.stdenv.hostPlatform.system}.default;
   # Petals lock screen (caelestia/lock), only active with the petals scheme: falling petals pushed
   # by the mouse, a flower blooming behind the profile picture as you type (wilting on a wrong
   # password), blossom password dots, and a petal burst on unlock. The new QML files are copied in,

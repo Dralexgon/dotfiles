@@ -1,0 +1,7 @@
+{
+    "theme": {
+        "iconThemeLight": "Caelestia",
+        "iconThemeDark": "Caelestia-dark",
+        "postHook": "~/.config/caelestia/scripts/apply-scheme.sh"
+    }
+}

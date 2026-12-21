@@ -120,8 +120,8 @@ def read_scheme_file(name, flavour, mode):
 def scheme_choices():
     """Every (name, flavour) Caelestia knows, dynamic first; the local schemes if it can't say."""
     try:
-        out = subprocess.run(["caelestia", "scheme", "list"], capture_output=True, text=True, timeout=5)
-        schemes = {n: list(f) for n, f in json.loads(out.stdout).items()}
+        out = subprocess.run(["caelestia", "--json", "scheme", "list"], capture_output=True, text=True, timeout=5)
+        schemes = {s["name"]: [f["name"] for f in s["flavours"]] for s in json.loads(out.stdout)["schemes"]}
     except (OSError, ValueError, subprocess.TimeoutExpired, AttributeError):
         schemes = {d.name: sorted(f.name for f in d.iterdir() if f.is_dir())
                    for d in SCHEMES.iterdir() if d.is_dir()} if SCHEMES.is_dir() else {}
@@ -240,13 +240,13 @@ def apply_rice(name):
         cmd = ["caelestia", "scheme", "set", "-n", "dynamic"]
     errors.append(run(*cmd))
     wallpaper = wallpaper_path(rice.get("wallpaper"))
-    # after the scheme, so it is no longer dynamic; -N: a bright wallpaper must not flip the mode to light
+    # after the scheme, so it is no longer dynamic; --no-smart: a bright wallpaper must not flip the mode to light
     if wallpaper and is_video(wallpaper):
         # played by mpvpaper, Caelestia gets its first frame (tools/video-wallpaper)
         errors.append(run("video-wallpaper", "set", str(wallpaper)))
     elif wallpaper:
         # a video still playing stops by itself once Caelestia's wallpaper changes
-        errors.append(run("caelestia", "wallpaper", "-N", "-f", str(wallpaper)))
+        errors.append(run("caelestia", "wallpaper", "set", "--no-smart", str(wallpaper)))
     cursor = rice.get("cursor") or {}
     if cursor.get("theme"):
         size = str(int(cursor.get("size") or 24))
