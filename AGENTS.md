@@ -105,6 +105,7 @@ nixosConfigurations."nixos-tower-RX9070XT" = nixpkgs.lib.nixosSystem {
 - [x] Use bibata-cursors everywhere, in its own nix file
 - [x] Move fonts into their own nix file
 - [ ] Think about how nixcfg could let the user switch a package between `pkgs` (unstable) and `pkgs-stable`, e.g. a toggle per package (today it's hand-written, like `pkgs-stable.vscode` in `nixos/core.nix`)
+- [ ] Remove the temporary `nixpkgs-master` input (added 2026-12-22 so claude-code is new enough for Opus 5.6): once nixos-unstable's `claude-code` is that recent, delete the input and `pkgs-master` in `flake.nix` and turn every `pkgs-master.claude-code` (`grep -rn pkgs-master nixos`) back into `claude-code`
 - [ ] When updating the flake, test whether each `pkgs-stable.*` package now builds from unstable, so it can be moved back (e.g. `nix build` each one against the new unstable and report which ones pass)
 
 ### Useable repo

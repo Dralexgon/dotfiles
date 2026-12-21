@@ -1,6 +1,6 @@
 # Local AI on this PC. Inference itself (llama-swap, the models, llama.cpp and sd.cpp) is
 # ~/dev/ai/hearth-inference's module.nix, through the `hearth-inference` flake input; this file adds the tools around it.
-{ inputs, pkgs, ... }:
+{ inputs, pkgs, pkgs-master, ... }:
 
 {
   imports = [
@@ -27,7 +27,7 @@
     ffmpeg
     alsa-utils
 
-    claude-code
+    pkgs-master.claude-code # TEMPORARY: back to plain claude-code when nixpkgs-master goes (flake.nix)
   ];
 
   # programs.nix-ld.enable = true;   # lets pip wheels (ctranslate2, onnxruntime) run

@@ -5,6 +5,10 @@
     # Change depending on your prefered version
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    # TEMPORARY: nixpkgs master, only for claude-code (Opus 5.6 needs a newer version than
+    # nixos-unstable had, 2026-12-22). Remove it (and pkgs-master below, and its uses:
+    # `grep -rn pkgs-master nixos`) once nixos-unstable's claude-code is recent enough.
+    nixpkgs-master.url = "github:nixos/nixpkgs/master";
 
 
     nixpkgs23.url = "github:nixos/nixpkgs/nixos-23.11";
@@ -111,6 +115,8 @@
       # Evaluated once here, instead of once per module that imports them.
       # Use them as pkgs-stable.example
       pkgs-stable = import inputs.nixpkgs-stable { inherit system; config.allowUnfree = true; };
+      # TEMPORARY, see the nixpkgs-master input
+      pkgs-master = import inputs.nixpkgs-master { inherit system; config.allowUnfree = true; };
       pkgs23 = import inputs.nixpkgs23 { inherit system; config.allowUnfree = true; }; # texliveFull
     };
   in

@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ pkgs, config, ... }:
+{ pkgs, pkgs-master, config, ... }:
 
 {
   networking.hostName = "nixos-gray-laptop";
@@ -73,7 +73,7 @@
 
   # Packages for this host only
   environment.systemPackages = with pkgs; [
-    claude-code
+    pkgs-master.claude-code # TEMPORARY: back to plain claude-code when nixpkgs-master goes (flake.nix)
   ];
 
   # Radeon Vega iGPU: load amdgpu in the initrd so the boot animation has a screen. Without it

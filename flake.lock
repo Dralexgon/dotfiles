@@ -375,6 +375,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-master": {
+      "locked": {
+        "lastModified": 1797895994,
+        "narHash": "sha256-vAoKvNe9m9H7q/arVDYv5G/8YQSle7qqvL0ZfjoR79c=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "30db3b5db1967e8ef714f6245a27f371cd40643a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "master",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-stable": {
       "locked": {
         "lastModified": 1797783218,
@@ -517,6 +533,7 @@
         "hyprliquid": "hyprliquid",
         "lanzaboote": "lanzaboote",
         "nixpkgs": "nixpkgs",
+        "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixpkgs23": "nixpkgs23",
         "private": "private",
