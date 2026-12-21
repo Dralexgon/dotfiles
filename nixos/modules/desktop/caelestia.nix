@@ -17,7 +17,36 @@ let
   # nixpkgs updates it (or Hyprland).
   # Our schemes (config/caelestia/schemes) need no patch: caelestia-lib reads custom schemes from
   # ~/.config/caelestia/schemes, which is that folder through the ~/.config/caelestia symlink.
-  caelestia-cli = inputs.caelestia-cli.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  caelestia-cli-unwrapped = inputs.caelestia-cli.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  # The C++ rewrite of the CLI turned `caelestia shell`'s flags into subcommands, but Caelestia's
+  # Hyprland dots (~/.config/hypr, from `caelestia install`) still call the old forms: without this,
+  # `caelestia shell -d` fails at login and the shell never starts. Translates them:
+  #   shell -d -> shell start -d,  shell -k -> shell stop,  shell -r [-d] -> shell restart [-d],
+  #   shell <target> <fn> ... -> shell ipc <target> <fn> ...
+  # Remove once upstream's hypr/hyprland/{execs,keybinds}.lua use the new subcommands.
+  caelestia-cli = pkgs.symlinkJoin {
+    name = "caelestia-cli-compat";
+    paths = [ caelestia-cli-unwrapped ];
+    postBuild = ''
+      rm $out/bin/caelestia
+      cat > $out/bin/caelestia <<'EOF'
+      #!${pkgs.runtimeShell}
+      real=${caelestia-cli-unwrapped}/bin/caelestia
+      if [ "$1" = shell ] && [ $# -ge 2 ]; then
+        case "$2" in
+          start|restart|stop|log|ipc|-h|--help) ;;
+          -k) exec "$real" shell stop ;;
+          -r) shift 2; exec "$real" shell restart "$@" ;;
+          -d) shift 2; exec "$real" shell start -d "$@" ;;
+          -*) ;;
+          *) shift; exec "$real" shell ipc "$@" ;;
+        esac
+      fi
+      exec "$real" "$@"
+      EOF
+      chmod +x $out/bin/caelestia
+    '';
+  };
   # Petals lock screen (caelestia/lock), only active with the petals scheme: falling petals pushed
   # by the mouse, a flower blooming behind the profile picture as you type (wilting on a wrong
   # password), blossom password dots, and a petal burst on unlock. The new QML files are copied in,
