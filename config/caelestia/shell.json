@@ -13,7 +13,7 @@
             "rounding": 1,
             "spacing": 1
         },
-        "wallpaperEnabled": false
+        "wallpaperEnabled": true
     },
     "bar": {
         "activeWindow": {
