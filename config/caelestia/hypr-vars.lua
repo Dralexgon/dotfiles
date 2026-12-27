@@ -21,5 +21,11 @@ return {
     kbBrowser            = "SUPER + W",
     kbEditor             = "SUPER + C", -- Claude Code is on SUPER + ALT + C (hypr/binds.lua)
     kbCloseWindow        = "SUPER + SHIFT + Q",
-    kbResizeWindow       = "SUPER + mouse:273" -- right click
+    kbResizeWindow       = "SUPER + mouse:273", -- right click
+    -- Off: they use shell shortcuts and CLI flags removed by the CLI rewrite. Replaced in hypr/binds.lua
+    kbScreenshotFreeze   = "",
+    kbScreenshotRegion   = "",
+    kbRecord             = "",
+    kbRecordSound        = "",
+    kbRecordRegion       = ""
 }

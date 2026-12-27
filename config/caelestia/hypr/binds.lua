@@ -72,6 +72,23 @@ hl.window_rule({
     fullscreen_state = 0 -- like the kitty rule below: kitty asks to be maximized
 })
 
+-- Region screenshots. Caelestia's dots still bind these to the shell's old caelestia:screenshot(Freeze)
+-- shortcuts, which no longer exist (turned off in hypr-vars.lua). Once upstream's
+-- hypr/hyprland/keybinds.lua uses `caelestia screenshot region`, remove both
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("caelestia screenshot region --edit"),
+    { description = "Screenshot a region (annotate, copy or save)" })
+hl.bind("SUPER + SHIFT + ALT + S", hl.dsp.exec_cmd("caelestia screenshot region --clipboard"),
+    { description = "Screenshot a region to the clipboard" })
+
+-- Screen recording, same story: the dots call `caelestia record [-s|-r]`, now subcommands.
+-- Each one starts a recording, or stops the current one
+hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd("caelestia record toggle"),
+    { description = "Record the screen (start / stop)" })
+hl.bind("SUPER + ALT + R", hl.dsp.exec_cmd("caelestia record toggle --sound"),
+    { description = "Record the screen with sound (start / stop)" })
+hl.bind("SUPER + SHIFT + ALT + R", hl.dsp.exec_cmd("caelestia record toggle region"),
+    { description = "Record a region (start / stop)" })
+
 -- SUPER + / shows the keyboard with all these shortcuts (tools/keybinds-viewer). The descriptions given
 -- to hl.bind are the names it shows; Caelestia's own binds are named from their kb* variables
 hl.bind("SUPER + Slash", hl.dsp.exec_cmd("keybinds-viewer"), { description = "Keyboard shortcuts" })
