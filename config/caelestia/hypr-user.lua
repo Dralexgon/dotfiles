@@ -4,5 +4,5 @@
 require("hypr.general")  -- monitor, animations, input, keyboard layouts
 require("hypr.rules")    -- window rules
 require("hypr.binds")    -- my binds and the rules of the apps they start
-require("hypr.plugins")  -- cursortrail, windowfx, cursorfx, hyprliquid, hyprexpo / hyprtasking
+require("hypr.plugins")  -- cursortrail, windowfx, gtkblur, cursorfx, hyprliquid, hyprexpo / hyprtasking
 require("hypr.rices")    -- RICES: set_rice(), SUPER + SHIFT + R

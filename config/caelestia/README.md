@@ -15,7 +15,7 @@ My [Caelestia](https://github.com/caelestia-dots) + Hyprland setup. `install.sh`
 | `hypr/general.lua` | monitor, animations, rendering, input and keyboard layouts | `hypr-user.lua` |
 | `hypr/rules.lua` | window rules | `hypr-user.lua` |
 | `hypr/binds.lua` | my binds, with the rules of the apps they start | `hypr-user.lua` |
-| `hypr/plugins.lua` | cursortrail, windowfx, cursorfx, hyprliquid, hyprexpo / hyprtasking (`tools/hypr-*`) | `hypr-user.lua` |
+| `hypr/plugins.lua` | cursortrail, windowfx, gtkblur, cursorfx, hyprliquid, hyprexpo / hyprtasking (`tools/hypr-*`) | `hypr-user.lua` |
 | `hypr/rices.lua` | the Hyprland side of the rices: `set_rice()`, SUPER + SHIFT + R | `hypr-user.lua` |
 | `rices/` | one JSON file per rice, and their wallpapers ([README](rices/README.md)) | `hypr/rices.lua`, `tools/rice-picker` |
 | `schemes/` | fixed colour schemes (petals, vampire) | read by caelestia-lib from `~/.config/caelestia/schemes` |

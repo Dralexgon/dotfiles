@@ -105,6 +105,7 @@ The rest are Caelestia's defaults, with my changes in `config/caelestia/hypr-var
 | [`hypr-windowfx`](tools/hypr-windowfx/README.md) | Hyprland plugin: windows open and close in petals or blood |
 | [`hypr-cursorfx`](tools/hypr-cursorfx/README.md) | Hyprland plugin: petals or blood behind the cursor |
 | [`hypr-cursortrail`](tools/hypr-cursortrail/README.md) | Hyprland plugin: cursor trail |
+| [`hypr-gtkblur`](tools/hypr-gtkblur/README.md) | Hyprland plugin: blur behind GTK4 windows |
 | [`hypr-expo`](tools/hypr-expo/README.md) | Hyprland plugin: workspace overview (hyprexpo, ported to Hyprland 0.57) |
 | [`hypr-liquid`](tools/hypr-liquid/README.md) | Hyprland plugin: Liquid Glass windows ([hyprliquid](https://github.com/zaregototsukai/hyprliquid)) |
 | [`bat-swarm`](tools/bat-swarm/README.md) | Bats flying across the screen (vampire rice transition) |

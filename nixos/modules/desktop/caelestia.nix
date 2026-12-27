@@ -12,6 +12,8 @@ let
   windowfx = import ../../../tools/hypr-windowfx { inherit pkgs; };
   # Petals, blood drops or images thrown behind the mouse pointer (tools/hypr-cursorfx).
   cursorfx = import ../../../tools/hypr-cursorfx { inherit pkgs; };
+  # Blur behind GTK4 windows, which Hyprland skips since GTK 4.24 (tools/hypr-gtkblur).
+  gtkblur = import ../../../tools/hypr-gtkblur { inherit pkgs; };
   # Preferred overview, but it often lags behind Hyprland. A failed build leaves lib/ empty instead of
   # failing the system build, and hypr/plugins.lua then falls back to hyprexpo. It is retried whenever
   # nixpkgs updates it (or Hyprland).
@@ -90,6 +92,7 @@ lib.mkIf (lib.elem "caelestia" config.desktop.enabled) {
   environment.etc."hypr/plugins/hyprliquid.so".source = "${hyprliquid}/lib/libhyprliquid.so";
   environment.etc."hypr/plugins/windowfx.so".source = "${windowfx}/lib/libwindowfx.so";
   environment.etc."hypr/plugins/cursorfx.so".source = "${cursorfx}/lib/libcursorfx.so";
+  environment.etc."hypr/plugins/gtkblur.so".source = "${gtkblur}/lib/libgtkblur.so";
   # A directory: libhyprtasking.so is only there when hyprtasking built
   environment.etc."hypr/plugins/hyprtasking".source = "${hyprtasking}/lib";
 

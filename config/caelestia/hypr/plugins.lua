@@ -38,6 +38,10 @@ pcall(hl.config, {
     }
 })
 
+-- Blur behind GTK4 windows, a Hyprland plugin (tools/hypr-gtkblur, installed by nixos/modules/desktop/caelestia.nix):
+-- since GTK 4.24 Hyprland skips it for the apps that do not ask for a blur region. No config
+hl.plugin.load("/etc/hypr/plugins/gtkblur.so")
+
 -- Petals, blood drops or images thrown behind the mouse pointer, a Hyprland plugin (tools/hypr-cursorfx,
 -- installed by nixos/modules/desktop/caelestia.nix). Stays off in game mode. Switch live with
 -- hyprctl eval 'hl.config({ plugin = { cursorfx = { style = "blood" } } })'   (petals | blood | image | off)
