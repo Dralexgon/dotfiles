@@ -59,6 +59,10 @@ So the submodule choices are **shared by every host** that turns the group
 on. Toggling a submodule in nixcfg edits the core's `imports` (and is
 checked with Nix, like a package change); toggling the group edits the host.
 
+**Folders**: a folder without a `core.nix` (like `gpu/`) is shown the same
+way (`gpu 1/2 ▸`), but only to sort the list: each host imports its modules
+itself, so the choices are **per host**. `Space` on its row opens or closes it.
+
 **Desktops**: `nixos/modules/desktop/` (GNOME, KDE, Hyprland, Caelestia,
 Wayfire) is shown as the `desktop` group, but it works per host: core.nix
 imports it for every host, and each host picks its desktops in a list of its
@@ -76,7 +80,9 @@ desktop.defaultSession = "caelestia"; # preselected on the login screen
 `s` on a desktop makes it this host's default (`★ login default`). Turning the
 default off moves it to the first desktop left on. Desktops can't be created
 or deleted from nixcfg: each one also has its session in
-`desktop/default.nix`.
+`desktop/default.nix`. A file in a desktop's own folder
+(`desktop/hyprland/compositor.nix`) is a shared part: listed under its desktop,
+`●` when a desktop that uses it is on, but not switched itself.
 
 Lines keep their place, so you can reorder them, add comments after them or
 edit the files by hand; [`hostfile.rs`](src/hostfile.rs) only comments or
@@ -102,7 +108,8 @@ Three columns, like a file manager:
   module (like `useful-apps.nix`). The second row, `configuration`, is the
   host's own `nixos/hosts/<host>/configuration.nix`: always on too, so you
   can browse it, edit it with `e` and toggle its packages. A group (`school 4/10 ▸`)
-  opens with `→` to show its submodules.
+  opens with `→` to show its submodules. Folders have a folder icon and files
+  a snowflake (Nerd Font glyphs).
 - **Packages** of the highlighted module (middle): `→` enters this column,
   `←` goes back. `●` means the line is active, `○` that it is commented out.
   Expressions such as `(python3.withPackages …)` or `inputs.foo.packages…`

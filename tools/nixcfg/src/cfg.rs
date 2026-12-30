@@ -146,6 +146,45 @@ pub fn group_label(core: &str) -> &str {
     core.rsplit_once('/').map_or("", |(f, _)| f)
 }
 
+// A folder without a core.nix (gpu/) is only a way to sort modules: the list
+// shows it as a row that opens, but each host imports its modules itself.
+// Its row's id is the folder with a trailing slash ("gpu/").
+
+/// Whether a row's id is a plain folder.
+pub fn is_folder(id: &str) -> bool {
+    id.ends_with('/')
+}
+
+/// The row a module is listed under: its group's core, or its plain folder.
+pub fn parent(name: &str) -> Option<String> {
+    if is_host_module(name) {
+        return None;
+    }
+    if desktop_of_part(name).is_some() {
+        return Some(DESKTOP_CORE.into());
+    }
+    let (folder, _) = name.rsplit_once('/')?;
+    match folder_core(folder) {
+        Some(core) => (core != name).then_some(core),
+        None => (!folder.contains('/')).then(|| format!("{folder}/")),
+    }
+}
+
+// desktop/hyprland/compositor.nix is not a desktop but a part of some, which
+// desktop/default.nix always imports: listed under its desktop, no switch.
+
+/// The desktop whose folder a part is in ("desktop/hyprland/compositor" -> "desktop/hyprland").
+pub fn desktop_of_part(name: &str) -> Option<&str> {
+    let (desktop, _) = name.rsplit_once('/')?;
+    desktop.strip_prefix("desktop/").map(|_| desktop)
+}
+
+/// Whether an enabled desktop uses the part: it names them in its `lib.elem "<desktop>"`.
+pub fn part_used(name: &str, enabled: &[String]) -> bool {
+    let text = read(&module_path(name));
+    enabled.iter().filter_map(|n| n.strip_prefix("desktop/")).any(|d| text.contains(&format!("lib.elem \"{d}\"")))
+}
+
 pub fn is_active(name: &str, enabled: &[String]) -> bool {
     if is_pinned(name) {
         return true;

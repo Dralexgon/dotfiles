@@ -413,17 +413,38 @@ impl App {
             cfg::list_hosts().into_iter().filter(|h| *h != self.host).map(|h| (h.clone(), cfg::load_state(&h))).collect();
         let enabled = self.state.clone();
         let on_disk: HashSet<String> = cfg::list_modules().into_iter().collect();
-        let names = self.module_names();
-        let cores: Vec<Option<String>> = names.iter().map(|n| cfg::group_core(n)).collect();
-        let visible: Vec<(String, Option<String>)> = names
-            .iter()
-            .zip(&cores)
-            .filter(|(_, core)| core.as_ref().is_none_or(|c| self.expanded.contains(c)))
-            .map(|(n, c)| (n.clone(), c.clone()))
-            .collect();
+        let mut names = self.module_names();
+        // The parts of a desktop go right after it.
+        let (parts, rest): (Vec<_>, Vec<_>) = names.into_iter().partition(|n| cfg::desktop_of_part(n).is_some());
+        names = rest;
+        for part in parts.into_iter().rev() {
+            let at = names
+                .iter()
+                .position(|n| Some(n.as_str()) == cfg::desktop_of_part(&part))
+                .or_else(|| names.iter().position(|n| n == DESKTOP_CORE));
+            names.insert(at.map_or(names.len(), |i| i + 1), part);
+        }
+        let cores: Vec<Option<String>> = names.iter().map(|n| cfg::parent(n)).collect();
+        let mut visible: Vec<(String, Option<String>)> = Vec::new();
+        let mut folders: HashSet<&String> = HashSet::new();
+        for (name, core) in names.iter().zip(&cores) {
+            // A plain folder has no module of its own: add its row before its first module.
+            if let Some(folder) = core.as_ref().filter(|c| cfg::is_folder(c))
+                && folders.insert(folder)
+            {
+                visible.push((folder.clone(), None));
+            }
+            if core.as_ref().is_none_or(|c| self.expanded.contains(c)) {
+                visible.push((name.clone(), core.clone()));
+            }
+        }
         let default = hostfile::default_session(&cfg::read(&cfg::host_path(&self.host)));
         let t = self.theme.clone();
         let dim = t.dim();
+
+        // Nerd Font icons, like eza's: a folder (open or closed) or a .nix file.
+        let folder = |open: bool| span(if open { "\u{f07c} " } else { "\u{f07b} " }, t.fg_of(t.primary));
+        let file = || span("\u{f313} ", dim);
 
         let current = self.highlighted_module();
         let previous = self.modules.highlighted;
@@ -434,24 +455,51 @@ impl App {
                 // Submodule: drawn as a branch of its group, dimmed when the group is off.
                 let last = i + 1 == visible.len() || visible[i + 1].1.as_ref() != Some(core);
                 let base = name.rsplit_once('/').map_or(name.as_str(), |(_, b)| b);
-                label = vec![plain("  "), span(if last { "└─" } else { "├─" }, dim), plain(format!(" {base}"))];
+                if cfg::desktop_of_part(name).is_some() {
+                    let more = visible[i + 1..]
+                        .iter()
+                        .any(|(n, c)| c.as_ref() == Some(core) && cfg::desktop_of_part(n).is_none());
+                    let next = visible.get(i + 1).is_some_and(|(n, _)| cfg::desktop_of_part(n) == cfg::desktop_of_part(name));
+                    let branch = format!("{}  {}", if more { "│" } else { " " }, if next { "├─" } else { "└─" });
+                    label = vec![plain("  "), span(branch, dim), plain(" "), file(), plain(format!("{base}  ")), span("shared part", dim)];
+                    rows.push(Row::selection(name, label, cfg::part_used(name, &enabled)));
+                    continue;
+                }
+                // (a desktop is the last one if only its parts follow)
+                let last = last
+                    || !visible[i + 1..].iter().any(|(n, c)| c.as_ref() == Some(core) && cfg::desktop_of_part(n).is_none());
+                label = vec![plain("  "), span(if last { "└─" } else { "├─" }, dim), plain(" ")];
+                // a desktop with parts (hyprland) is a file and a folder
+                let has_parts = names.iter().any(|n| cfg::desktop_of_part(n) == Some(name));
+                label.push(if has_parts { folder(true) } else { file() });
+                label.push(plain(base.to_string()));
                 if core == DESKTOP_CORE && enabled.contains(name) && default.as_deref() == Some(cfg::desktop_name(name)) {
                     label.push(plain("  "));
                     label.push(span("★ login default", t.fg_of(t.primary)));
                 }
-                if !cfg::is_active(core, &enabled) {
+                if !cfg::is_folder(core) && !cfg::is_active(core, &enabled) {
                     label = dim_spans(&t, label);
                 }
-            } else if cfg::is_group(name) {
-                let subs: Vec<&String> = names.iter().zip(&cores).filter(|(_, c)| c.as_deref() == Some(name)).map(|(n, _)| n).collect();
+            } else if cfg::is_group(name) || cfg::is_folder(name) {
+                let subs: Vec<&String> = names
+                    .iter()
+                    .zip(&cores)
+                    .filter(|(n, c)| c.as_deref() == Some(name) && cfg::desktop_of_part(n).is_none())
+                    .map(|(n, _)| n)
+                    .collect();
                 let on = subs.iter().filter(|n| enabled.contains(n)).count();
-                let arrow = if self.expanded.contains(name) { "▾" } else { "▸" };
-                label = vec![plain(cfg::group_label(name).to_string()), plain("  "), span(format!("{on}/{} {arrow}", subs.len()), dim)];
+                let open = self.expanded.contains(name);
+                let arrow = if open { "▾" } else { "▸" };
+                label = vec![folder(open), plain(cfg::group_label(name).to_string()), plain("  "), span(format!("{on}/{} {arrow}", subs.len()), dim)];
+                if cfg::is_folder(name) {
+                    rows.push(Row::selection(name, label, on > 0));
+                    continue;
+                }
             } else {
-                label = vec![plain(name.clone())];
+                label = vec![file(), plain(name.clone())];
             }
             if name == CORE {
-                rows.push(Row::selection(name, vec![plain(name.clone()), plain("  "), span("nixos/core.nix · every host", dim)], true));
+                rows.push(Row::selection(name, vec![file(), plain(name.clone()), plain("  "), span("nixos/core.nix · every host", dim)], true));
                 continue;
             }
             if name == DESKTOP_CORE {
@@ -462,7 +510,7 @@ impl App {
             }
             if cfg::is_host_module(name) {
                 let rel = crate::text::relative(&cfg::module_path(name), &DOTFILES).unwrap_or_default();
-                rows.push(Row::selection(name, vec![plain("configuration  "), span(format!("{rel} · this host"), dim)], true));
+                rows.push(Row::selection(name, vec![file(), plain("configuration  "), span(format!("{rel} · this host"), dim)], true));
                 continue;
             }
             if !on_disk.contains(name) {
@@ -480,7 +528,7 @@ impl App {
         self.modules.set_rows(rows);
         let found = current.as_deref().is_some_and(|c| self.modules.select_id(c));
         if !found {
-            let core = current.as_deref().and_then(cfg::group_core);
+            let core = current.as_deref().and_then(cfg::parent);
             if !core.is_some_and(|c| self.modules.select_id(&c))
                 && let Some(p) = previous
                 && !self.modules.rows.is_empty()
@@ -541,6 +589,9 @@ impl App {
     fn package_title(&self) -> Spans {
         let t = &self.theme;
         let Some(module) = &self.module else { return vec![] };
+        if cfg::is_folder(module) {
+            return vec![span(module.clone(), Style::default().add_modifier(Modifier::BOLD))];
+        }
         let path = cfg::module_path(module);
         if !path.exists() {
             return vec![span("no file", t.dim())];
@@ -626,7 +677,7 @@ impl App {
         match action {
             Action::DeleteModule => {
                 let name = self.highlighted_module().unwrap_or(CORE.into());
-                on_modules && !cfg::is_pinned(&name) && cfg::group_core(&name).as_deref() != Some(DESKTOP_CORE)
+                on_modules && !cfg::is_pinned(&name) && !cfg::is_folder(&name) && cfg::desktop_of_part(&name).is_none() && cfg::group_core(&name).as_deref() != Some(DESKTOP_CORE)
             }
             Action::DefaultDesktop => {
                 on_modules && cfg::group_core(&self.highlighted_module().unwrap_or_default()).as_deref() == Some(DESKTOP_CORE)
@@ -705,6 +756,18 @@ impl App {
 
     fn module_toggled(&mut self) {
         let Some(name) = self.highlighted_module() else { return };
+        if cfg::is_folder(&name) {
+            // nothing to turn on: open or close it
+            if !self.expanded.remove(&name) {
+                self.expanded.insert(name);
+            }
+            self.refresh_modules();
+            return;
+        }
+        if cfg::desktop_of_part(&name).is_some() {
+            self.notify("Shared by several desktops, on when one of them is: turn the desktops on or off instead.");
+            return;
+        }
         if cfg::is_pinned(&name) {
             // can't be turned off
             let what = match name.as_str() {
@@ -746,7 +809,7 @@ impl App {
 
     fn module_right(&mut self) {
         if let Some(name) = self.highlighted_module()
-            && cfg::is_group(&name)
+            && (cfg::is_group(&name) || cfg::is_folder(&name))
             && !self.expanded.contains(&name)
         {
             self.expanded.insert(name);
@@ -764,7 +827,7 @@ impl App {
 
     fn module_left(&mut self) {
         let name = self.highlighted_module().unwrap_or_default();
-        let core = cfg::group_core(&name);
+        let core = cfg::parent(&name);
         if core.as_ref().is_some_and(|c| self.expanded.contains(c)) || self.expanded.contains(&name) {
             self.expanded.remove(&core.unwrap_or(name));
             self.refresh_modules();
@@ -781,7 +844,7 @@ impl App {
             let file = path.file_name().unwrap_or_default().to_string_lossy();
             return self.toast("", format!("{file} already exists."), Severity::Error, 5);
         }
-        if cfg::group_core(&name).as_deref() == Some(DESKTOP_CORE) {
+        if cfg::parent(&name).as_deref() == Some(DESKTOP_CORE) {
             return self.toast(
                 "",
                 "A desktop also needs its session in desktop/default.nix: add it by hand (see that file).",
@@ -795,7 +858,7 @@ impl App {
         // Flakes only see files tracked by git.
         cfg::git(&["add", &posix(&path)]);
         self.set_module(&name, true);
-        if let Some(core) = cfg::group_core(&name) {
+        if let Some(core) = cfg::parent(&name) {
             self.expanded.insert(core);
         }
         self.refresh_all();
@@ -805,7 +868,7 @@ impl App {
 
     /// Highlight a module (opening its group) and show its packages.
     fn select_module(&mut self, name: &str, line: Option<usize>) {
-        if let Some(core) = cfg::group_core(name)
+        if let Some(core) = cfg::parent(name)
             && !self.expanded.contains(&core)
         {
             self.expanded.insert(core);
