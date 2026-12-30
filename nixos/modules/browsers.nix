@@ -14,7 +14,7 @@ in
     firefox # Always useful to have at least one
     zen-browser # Smooth browser, the best one !
     zen-sidebar # Sync the Zen sidebar with dotfiles (config/zen/sidebar.json)
-    # tor-browser
+    tor-browser
     # brave
     chromium # For the Claude in Chrome extension
   ];
